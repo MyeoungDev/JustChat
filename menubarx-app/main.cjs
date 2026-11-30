@@ -169,13 +169,17 @@ function loadStore() {
     saved = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch { /* create an empty first-run profile */ }
   const savedSettings = saved.settings && typeof saved.settings === 'object' ? saved.settings : {}
+  let settingsMigrated = false
   const retainedSettings = Object.fromEntries(Object.entries(savedSettings).filter(([key]) => Object.hasOwn(DEFAULT_SETTINGS, key)))
   const shortcuts = Object.fromEntries(SHORTCUT_DEFINITIONS.map((definition) => {
     const legacyValue = definition.id === 'togglePanel' ? savedSettings.panelShortcut : undefined
     let savedValue = savedSettings.shortcuts?.[definition.id] ?? legacyValue ?? definition.default
     if (definition.id === 'newTab' && savedValue === 'CommandOrControl+N') savedValue = definition.default
     if (definition.id === 'togglePanel' && savedValue === 'Alt+X') savedValue = definition.default
-    if (definition.id === 'focusAddressGlobal' && savedValue === 'Alt+Command+U') savedValue = definition.default
+    if (definition.id === 'focusAddressGlobal' && normalizeAccelerator(savedValue) === normalizeAccelerator('Alt+Command+U')) {
+      savedValue = definition.default
+      settingsMigrated = true
+    }
     if (definition.id === 'nextTab' && ['CommandOrControl+Tab', 'CommandOrControl+Shift+Right'].includes(savedValue)) savedValue = definition.default
     if (definition.id === 'previousTab' && ['CommandOrControl+Shift+Tab', 'CommandOrControl+Shift+Left'].includes(savedValue)) savedValue = definition.default
     return [definition.id, savedValue === '' && definition.id !== 'togglePanel' ? '' : normalizeAccelerator(savedValue) || definition.default]
@@ -253,6 +257,7 @@ function loadStore() {
   bookmarkItems = bookmarkItems.filter((item) => item && typeof item.url === 'string' && normalizeStoredUrl(item.url)).map((item) => ({ title: String(item.title || safeHost(item.url)).slice(0, 80), url: normalizeStoredUrl(item.url), icon: String(item.icon || item.title || safeHost(item.url)).replace(/[\r\n\0]/g, '').slice(0, 8), folder: String(item.folder || '').replace(/[\r\n\0]/g, '').trim().slice(0, 40) }))
   if (!tabs.some((tab) => tab.id === activeTabId)) activeTabId = tabs[0].id
   store = file
+  if (settingsMigrated) saveSoon()
 }
 
 function migrateLegacyUserData() {
