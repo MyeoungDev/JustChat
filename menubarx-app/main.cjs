@@ -615,7 +615,7 @@ function presentContentView(next, previous, visible, direction = 0) {
   }
   next.setBounds(bounds)
   next.setVisible(visible)
-  if (visible && previous !== next) window.contentView.addChildView(next)
+  if (previous !== next) window.contentView.addChildView(next)
 }
 
 function showWorkspacePage(workspace, focusAddress = false, browserTabId = '', direction = 0) {
