@@ -1,6 +1,7 @@
 (() => {
   const api = window.browserApp
   const page = location.pathname.split('/').pop().replace('.html', '')
+  const embedded = new URLSearchParams(location.search).get('embedded') === '1'
   const workspaceName = [
     ['browser', 'Browser', 'Browse websites', 'browser'],
     ['notes', 'Notes', 'Quick notes saved on this Mac', 'notes'],
@@ -12,7 +13,7 @@
     reader: '<path d="M12 6.2c-2.2-1.6-5.2-2-8-1.1v13.3c2.8-.9 5.8-.5 8 1.1m0-13.3c2.2-1.6 5.2-2 8-1.1v13.3c-2.8-.9-5.8-.5-8 1.1m0-13.3v13.3"/>'
   }
   const host = document.querySelector('#workspace-tabs') || document.createElement('nav')
-  const standalone = !host.isConnected
+  const standalone = !host.isConnected && !embedded
   host.classList.add('workspace-tabs')
   host.setAttribute('aria-label', standalone ? 'Browser and app tabs' : 'Floa workspaces')
   host.setAttribute('role', 'tablist')
