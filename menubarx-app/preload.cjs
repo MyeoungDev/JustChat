@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('browserApp', {
   platform: process.platform,
+  setReducedMotion: (enabled) => ipcRenderer.send('ui:reduced-motion', Boolean(enabled)),
   switchWorkspace: (workspace) => ipcRenderer.invoke('workspace:switch', workspace),
   workspaceState: () => ipcRenderer.invoke('workspace:state'),
   activateWorkspaceBrowserTab: (id) => ipcRenderer.invoke('workspace:activate-browser-tab', id),

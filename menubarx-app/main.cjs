@@ -112,6 +112,8 @@ let window
 let isQuitting = false
 let browserSession
 let activeView
+let activeViewTransition
+let prefersReducedMotion = true
 let mainPage = 'browser'
 let settingsWindow
 let presentationRebuildPending = false
@@ -167,7 +169,7 @@ function loadStore() {
     saved = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch { /* create an empty first-run profile */ }
   const savedSettings = saved.settings && typeof saved.settings === 'object' ? saved.settings : {}
-  const retainedSettings = Object.fromEntries(Object.entries(savedSettings).filter(([key]) => !['userAgentProfile', 'userAgentCustom', 'defaultViewportProfile', 'maxTabs'].includes(key)))
+  const retainedSettings = Object.fromEntries(Object.entries(savedSettings).filter(([key]) => Object.hasOwn(DEFAULT_SETTINGS, key)))
   const shortcuts = Object.fromEntries(SHORTCUT_DEFINITIONS.map((definition) => {
     const legacyValue = definition.id === 'togglePanel' ? savedSettings.panelShortcut : undefined
     let savedValue = savedSettings.shortcuts?.[definition.id] ?? legacyValue ?? definition.default
@@ -557,21 +559,69 @@ function createWorkspaceView(workspace) {
   return view
 }
 
-function showWorkspacePage(workspace, focusAddress = false, browserTabId = '') {
+function contentBounds() {
+  const [width, height] = window.getContentSize()
+  const toolbarOffset = cleanMode ? 0 : SHELL_HEIGHT
+  return { x: 0, y: toolbarOffset, width, height: Math.max(0, height - toolbarOffset) }
+}
+
+function finishViewTransition() {
+  if (!activeViewTransition) return
+  const { outgoing, timer } = activeViewTransition
+  clearTimeout(timer)
+  activeViewTransition = undefined
+  if (!window || window.isDestroyed()) return
+  try { window.contentView.removeChildView(outgoing) } catch { /* already detached */ }
+  if (!outgoing.webContents.isDestroyed()) outgoing.setVisible(false)
+  const current = activeWorkspaceView || activeView
+  if (current && !current.webContents.isDestroyed()) current.setBounds(contentBounds())
+}
+
+function presentContentView(next, previous, visible, direction = 0) {
+  if (!window || window.isDestroyed() || !next || next.webContents.isDestroyed()) return
+  finishViewTransition()
+  const bounds = contentBounds()
+  const animate = direction !== 0 && !prefersReducedMotion && previous && previous !== next
+    && !previous.webContents.isDestroyed() && previous.getVisible() && visible
+  if (animate) {
+    const offset = direction > 0 ? 28 : -28
+    next.setBounds({ ...bounds, x: offset })
+    next.setVisible(true)
+    window.contentView.addChildView(next)
+    previous.setVisible(true)
+    previous.setBounds(bounds)
+    next.setBounds(bounds, { animate: { duration: 180, easing: 'ease-out' } })
+    previous.setBounds({ ...bounds, x: -offset }, { animate: { duration: 180, easing: 'ease-in' } })
+    const timer = setTimeout(() => {
+      if (!window || window.isDestroyed()) return
+      try { window.contentView.removeChildView(previous) } catch { /* already detached */ }
+      previous.setVisible(false)
+      const current = activeWorkspaceView || activeView
+      if (current && !current.webContents.isDestroyed()) current.setBounds(contentBounds())
+      activeViewTransition = undefined
+    }, 205)
+    timer.unref?.()
+    activeViewTransition = { outgoing: previous, timer }
+    return
+  }
+  if (previous && previous !== next) {
+    try { window.contentView.removeChildView(previous) } catch { /* already detached */ }
+    previous.setVisible(false)
+  }
+  next.setBounds(bounds)
+  next.setVisible(visible)
+  if (visible && previous !== next) window.contentView.addChildView(next)
+}
+
+function showWorkspacePage(workspace, focusAddress = false, browserTabId = '', direction = 0) {
   if (!window || window.isDestroyed()) createPanel()
-  if (activeWorkspaceView) {
-    try { window.contentView.removeChildView(activeWorkspaceView) } catch { /* already detached */ }
-    activeWorkspaceView = undefined
-  }
-  if (activeView) {
-    try { window.contentView.removeChildView(activeView) } catch { /* already detached */ }
-    activeView.setVisible(false)
-  }
+  const previousView = activeWorkspaceView || activeView
   workspaceMode = workspace
   mainPage = 'browser'
   if (workspace === 'browser') {
+    activeWorkspaceView = undefined
     activeView = undefined
-    activateTab(browserTabId || activeTabId)
+    activateTab(browserTabId || activeTabId, direction, previousView)
     if (focusAddress) {
       activeView?.webContents.blur()
       window.webContents.focus()
@@ -581,9 +631,8 @@ function showWorkspacePage(workspace, focusAddress = false, browserTabId = '') {
     const view = createWorkspaceView(workspace)
     if (!view) return
     activeWorkspaceView = view
-    view.setVisible(true)
-    window.contentView.addChildView(view)
-    updateBounds()
+    activeView = undefined
+    presentContentView(view, previousView, true, direction)
     view.webContents.focus()
   }
   sendState()
@@ -879,9 +928,8 @@ function normalizedUrl(input) {
 
 function updateBounds() {
   if (!window) return
-  const [width, height] = window.getContentSize()
-  const toolbarOffset = cleanMode ? 0 : SHELL_HEIGHT
-  const bounds = { x: 0, y: toolbarOffset, width, height: Math.max(0, height - toolbarOffset) }
+  finishViewTransition()
+  const bounds = contentBounds()
   if (workspaceMode !== 'browser' && activeWorkspaceView) {
     activeWorkspaceView.setBounds(bounds)
     return
@@ -992,12 +1040,12 @@ function makeView(record) {
   return view
 }
 
-function activateTab(id) {
-  if (workspaceMode !== 'browser') { showWorkspacePage('browser', false, id); return }
+function activateTab(id, direction = 0, previousOverride) {
+  if (workspaceMode !== 'browser') { showWorkspacePage('browser', false, id, direction); return }
   const target = tabs.find((tab) => tab.id === id)
   if (!target) return
+  const previousView = previousOverride || activeView
   const previousId = activeTabId
-  if (activeView) window.contentView.removeChildView(activeView)
   if (previousId !== id) scheduleTabDiscard(previousId)
   clearTimeout(idleDiscardTimers.get(id)); idleDiscardTimers.delete(id)
   activeTabId = id
@@ -1007,10 +1055,9 @@ function activateTab(id) {
     views.set(id, activeView)
   }
   target.discarded = false
-  window.contentView.addChildView(activeView)
   syncAutoRefresh(target)
-  activeView.setVisible(Boolean(target.url))
-  updateBounds()
+  presentContentView(activeView, previousView, Boolean(target.url), direction)
+  if (!target.url && !previousView) activeView.setVisible(false)
   saveSoon(); sendState()
 }
 
@@ -1669,8 +1716,8 @@ function cycleUnifiedTab(direction) {
     : entries.findIndex((entry) => entry.workspace === workspaceMode)
   const baseIndex = currentIndex < 0 ? (direction > 0 ? -1 : 0) : currentIndex
   const next = entries[(baseIndex + direction + entries.length) % entries.length]
-  if (next.workspace === 'browser') showWorkspacePage('browser', false, next.tabId)
-  else showWorkspacePage(next.workspace)
+  if (next.workspace === 'browser') showWorkspacePage('browser', false, next.tabId, direction)
+  else showWorkspacePage(next.workspace, false, '', direction)
 }
 
 function isScreenFilled() {
@@ -1811,6 +1858,11 @@ function senderOnLocalPage(event, filename) {
   } catch { return false }
 }
 function requirePanel(event) { return senderOnLocalPage(event, 'index.html') }
+ipcMain.on('ui:reduced-motion', (event, enabled) => {
+  if (!requirePanel(event)) return
+  prefersReducedMotion = Boolean(enabled)
+  if (prefersReducedMotion) finishViewTransition()
+})
 function requireNotes(event) { return senderOnLocalPage(event, 'notes.html') }
 function requireNotesSave(event) { return requireNotes(event) }
 function requireReader(event) { return senderOnLocalPage(event, 'reader.html') }

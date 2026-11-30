@@ -1,4 +1,7 @@
 const api = window.browserApp
+const reducedMotionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+api.setReducedMotion(reducedMotionPreference.matches)
+reducedMotionPreference.addEventListener('change', () => api.setReducedMotion(reducedMotionPreference.matches))
 const tabsNode = document.querySelector('#tabs')
 const newTabButton = document.querySelector('#new-tab')
 const address = document.querySelector('#address')

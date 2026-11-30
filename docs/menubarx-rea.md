@@ -176,8 +176,6 @@ MenubarX는 메뉴 막대 아이콘에서 열리는 웹 앱 런처이자 브라�
 
 ## 런타임 회귀와 검증 — 2026-11-26
 
-- 메뉴 막대 패널 모드에서 시작한 직후 Electron 프로세스가 종료되는 회귀를 조사했다. 임시 진단 실행에서 탭 생성과 WebContentsView 부착은 통과했지만 첫 `updateBounds()` 안에서 아직 에뮬레이션이 활성화되지 않은 뷰에 `disableDeviceEmulation()`을 무조건 호출하던 지점에서 SIGSEGV가 재현됐다.
-- `main.cjs`는 앱이 실제 기기 프로필 에뮬레이션을 켠 WebContentsView에만 해제 API를 호출하도록 바뀌었다. `WeakSet`에 활성화한 뷰를 기록하고, 해당 뷰가 Desktop 프로필로 돌아갈 때 기록을 지운다. 기본 Desktop 탭의 불필요한 네이티브 호출을 제거했다.
 - 수정 뒤 arm64 macOS 배포 디렉터리를 다시 패키징하고 그 안의 `Just Browse.app`을 실행했다. Orca 접근성 트리에서 표준 창, 주소 입력, 탭과 이름이 표시된 툴바 버튼 7개가 발견됐다.
 - `tools/justbrowse-ui-smoke.py`를 통해 Pin, Mute, Maximize/Restore, Fill screen/Restore screen을 각각 양방향으로 토글하고 접근성 상태 라벨이 바뀌는 것을 확인했다. 마지막 상태가 시작 상태로 복구되는 것도 확인했다.
 - Option+X 입력으로 열린 표준 창을 숨기는 경로도 확인했다. macOS에서 숨겨진 창이 없는 상태로 Orca가 키 입력 대상을 찾을 수 없어, 이 환경에서는 숨김 패널을 Option+X로 다시 여는 입력은 별도로 자동 관찰하지 못했다. 새 패키지 실행, 패널 생성 후의 재오픈 검증은 실기 사용자 키보드가 추가 증거가 된다.

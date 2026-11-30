@@ -42,7 +42,7 @@
 - Typography: System UI stack (`-apple-system`, Segoe UI Variable, Segoe UI). Compact shell uses 13 px body text with 20 px line rhythm; secondary copy uses 11–12 px; section and page titles use semantic title roles. Use sentence case.
 - Spacing/layout rhythm: 4 px base grid with 4/8/12/16/20/24/32 px tokens. The 46 px toolbar places navigation, address, Favorite, and Actions on one line. The 38 px tab strip combines website tabs and new-tab control with three right-aligned workspace icon buttons. The embedded browser and utility views begin below this 84 px shell. Keep page controls visually grouped and the floating web content dominant.
 - Shape/radius/elevation: 4 px small, 7 px control, 9 px card, 13 px dialog radii. Use soft low-contrast separators, subtly tinted active tabs, and restrained elevation for transient dialogs/popovers.
-- Motion: Short state transitions only; honor `prefers-reduced-motion`.
+- Motion: Control+Tab and Control+Shift+Tab slide the selected content horizontally for 180 ms in the direction of travel. Rapid input follows the latest selection. Honor `prefers-reduced-motion` by skipping the slide.
 - Imagery/iconography: Simple symbols and user-provided/generated letter tiles; no copied product artwork. Keep labels and tooltips for icon-only controls.
 
 ## Components
@@ -56,7 +56,7 @@
 - Keyboard/focus behavior: Shortcuts are configurable in Settings; Option+Command+B/N/R opens Browser, Notes, or Reader. Option+Command+Tab and Option+Shift+Command+Tab cycle all website and workspace tabs from any app; Control+Tab and Control+Shift+Tab cycle them inside Floa. Left/Right Arrow and Home/End move through the workspace strip. Option+Command+S cycles workspaces. Option+G toggles the floating window, Option+Command+F toggles Spaces follow, Option+Command+C toggles Clean Mode, and Option+Command+P toggles click-through. Command+Y opens local browsing History; Command+F opens in-page search. Enter and the previous/next controls move through matches, while Escape closes search and returns focus to the page. Option+Command+Comma/Period adjusts opacity. Option+Command+1–5 restores saved window positions, Option+Shift+Command+1–5 saves them, Option+Command+Arrow moves the window, and Option+Command+0 resets its layout. Escape exits Clean Mode or screen-fill mode, or returns from Settings to the previous browser screen. Toolbar actions use familiar icons with accessible names, shortcut tooltips on hover/focus, and exposed pressed states. Dialog close must return focus to the invoking control.
 - Contrast/readability: Use high-contrast text/surface pairs and a persistent 2 px focus outline; do not use color alone for status. Allow zoom and system text rendering.
 - Screen-reader semantics: Use named navigation, labeled inputs and actions, heading order, and live regions for download, notice, and permission updates.
-- Reduced motion and sensory considerations: Suppress nonessential transitions under `prefers-reduced-motion`; avoid flashing, sound, and color-only feedback.
+- Reduced motion and sensory considerations: Skip Control+Tab content slides under `prefers-reduced-motion`; avoid flashing, sound, and color-only feedback.
 
 ## Book Reader
 - Reader is an in-window document workspace opened with Option+Command+R. The local library supports PDF, EPUB, TXT, Markdown, RTF, and sanitized HTML imports.
