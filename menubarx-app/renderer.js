@@ -10,6 +10,7 @@ const home = document.querySelector('#home')
 let state = { tabs: [], bookmarks: [], activeTabId: null, workspace: 'browser', pinned: false, expanded: false, screenFilled: false, muted: false, canGoBack: false, canGoForward: false }
 let noticeTimer
 let editingBookmarkUrl = ''
+let bookmarkDialogMode = 'manager'
 let findRequestId = 0
 let findQuery = ''
 let lastStateRevision = -1
@@ -114,13 +115,13 @@ function render() {
   const bookmarkButton = document.querySelector('#bookmark')
   bookmarkButton.classList.toggle('active', favorite)
   bookmarkButton.setAttribute('aria-pressed', String(favorite))
-  bookmarkButton.querySelector('.action-label').textContent = favorite ? 'Saved' : 'Favorite'
+  bookmarkButton.querySelector('.action-label').textContent = favorite ? 'Edit bookmark' : 'Bookmark this page'
   const help = [
     ['back', 'Go back', 'back'],
     ['forward', 'Go forward', 'forward'],
     ['home-button', 'Open start page', 'startPage'],
     ['reload', 'Reload page', 'reload'],
-    ['bookmark', favorite ? 'Remove from Favorites' : 'Add to Favorites', null],
+    ['bookmark', favorite ? 'Edit bookmark' : 'Bookmark this page', null],
     ['menu-button', 'Open browser menu', null]
   ]
   for (const [id, label, shortcut] of help) setToolbarHelp(id, label, shortcut)
@@ -201,14 +202,47 @@ function renderBookmarks() {
   }
 }
 
-function editFavorite(item = null) {
+function editFavorite(item = null, options = {}) {
+  const pageBookmark = options.source === 'page'
+  bookmarkDialogMode = pageBookmark ? 'page' : 'manager'
   editingBookmarkUrl = item?.url || ''
-  document.querySelector('#bookmark-dialog-title').textContent = item ? 'Edit favorite' : 'Add favorite'
+  const dialog = document.querySelector('#bookmark-editor')
+  dialog.classList.toggle('page-bookmark-dialog', pageBookmark)
+  document.querySelector('#bookmark-dialog-title').textContent = pageBookmark
+    ? (options.added ? 'Bookmark added' : 'Edit bookmark')
+    : (item ? 'Edit favorite' : 'Add favorite')
+  document.querySelector('#bookmark-dialog-site').textContent = pageBookmark ? item?.url || '' : ''
+  document.querySelector('#bookmark-dialog-site').hidden = !pageBookmark
   document.querySelector('#favorite-title').value = item?.title || ''
   document.querySelector('#favorite-url').value = item?.url || ''
   document.querySelector('#favorite-icon').value = item?.icon || ''
   document.querySelector('#favorite-folder').value = item?.folder || ''
-  document.querySelector('#bookmark-editor').showModal()
+  document.querySelector('#favorite-url-field').hidden = pageBookmark
+  document.querySelector('#favorite-icon-field').hidden = pageBookmark
+  document.querySelector('#cancel-favorite').hidden = pageBookmark
+  document.querySelector('#remove-favorite').hidden = !pageBookmark
+  document.querySelector('#save-favorite').textContent = pageBookmark ? 'Done' : 'Save favorite'
+  dialog.showModal()
+}
+
+async function editCurrentPageBookmark() {
+  const active = state.tabs.find((tab) => tab.id === state.activeTabId)
+  if (!active?.url) return
+  const saved = state.bookmarks.find((item) => item.url === active.url)
+  if (saved) {
+    editFavorite(saved, { source: 'page' })
+    return
+  }
+
+  const item = {
+    title: active.title || active.url,
+    url: active.url,
+    icon: (active.title || active.url).trim().slice(0, 1).toUpperCase(),
+    folder: ''
+  }
+  const result = await api.saveBookmark(item)
+  if (result?.error) { showNotice(result.error); return }
+  editFavorite(item, { source: 'page', added: true })
 }
 
 function showNotice(message) {
@@ -233,12 +267,7 @@ document.querySelector('#back').addEventListener('click', () => api.back())
 document.querySelector('#forward').addEventListener('click', () => api.forward())
 document.querySelector('#home-button').addEventListener('click', () => api.home())
 document.querySelector('#reload').addEventListener('click', () => api.reload())
-document.querySelector('#bookmark').addEventListener('click', () => {
-  const active = state.tabs.find((tab) => tab.id === state.activeTabId)
-  if (!active?.url) return
-  if (state.bookmarks.some((item) => item.url === active.url)) api.removeBookmark(active.url)
-  else api.addBookmark()
-})
+document.querySelector('#bookmark').addEventListener('click', () => { void editCurrentPageBookmark() })
 const findBar = document.querySelector('#find-bar')
 const findInput = document.querySelector('#find-query')
 const findCount = document.querySelector('#find-count')
@@ -277,6 +306,14 @@ document.querySelector('#open-history').addEventListener('click', () => api.open
 document.querySelector('#add-favorite').addEventListener('click', () => editFavorite())
 document.querySelector('#favorite-folder-filter').addEventListener('change', renderBookmarks)
 document.querySelector('#cancel-favorite').addEventListener('click', () => document.querySelector('#bookmark-editor').close())
+document.querySelector('#remove-favorite').addEventListener('click', () => {
+  if (bookmarkDialogMode !== 'page' || !editingBookmarkUrl) return
+  void api.removeBookmark(editingBookmarkUrl)
+  document.querySelector('#bookmark-editor').close()
+})
+document.querySelector('#bookmark-editor').addEventListener('click', (event) => {
+  if (bookmarkDialogMode === 'page' && event.target === event.currentTarget) event.currentTarget.close()
+})
 document.querySelector('#bookmark-form').addEventListener('submit', async (event) => {
   event.preventDefault()
   const result = await api.saveBookmark({ originalUrl: editingBookmarkUrl, title: document.querySelector('#favorite-title').value, url: document.querySelector('#favorite-url').value, icon: document.querySelector('#favorite-icon').value, folder: document.querySelector('#favorite-folder').value })

@@ -72,14 +72,19 @@ h1 { margin: 0 0 23px; text-align: center; font-size: var(--font-title); line-he
 .bookmark-action:hover { background: var(--color-bg-pressed); color: var(--color-fg-primary); }
 .bookmark-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--color-border); border-radius: var(--radius-dialog); background: var(--color-bg-layer-1); color: var(--color-fg-primary); box-shadow: var(--shadow-dialog); }
 .bookmark-dialog::backdrop { background: rgb(0 0 0 / 46%); backdrop-filter: blur(3px); }
+.bookmark-dialog.page-bookmark-dialog { position: fixed; inset: 48px 44px auto auto; width: min(320px, calc(100% - 24px)); margin: 0; padding: 16px; border-radius: var(--radius-control); }
+.bookmark-dialog.page-bookmark-dialog::backdrop { background: transparent; backdrop-filter: none; }
 .bookmark-dialog form { display: grid; gap: 13px; }
 .bookmark-dialog h2 { margin: 0; font-size: var(--font-subtitle); }
+.bookmark-dialog-site { margin: -8px 0 0; overflow: hidden; color: var(--color-fg-secondary); font-size: var(--font-small); text-overflow: ellipsis; white-space: nowrap; }
 .bookmark-dialog label { display: grid; gap: 5px; color: var(--color-fg-secondary); font-size: var(--font-small); }
 .bookmark-dialog input { width: 100%; height: 34px; padding: 0 9px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-layer-2); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: 4px; }
 .dialog-actions button { min-height: 32px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-layer-1); color: inherit; }
 .dialog-actions button:hover { background: var(--color-bg-hover); }
 .dialog-actions button.primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-fg-on-accent); }
+.page-bookmark-dialog .dialog-actions { justify-content: space-between; }
+.page-bookmark-dialog #remove-favorite { margin-right: auto; }
 .tab.discarded .tab-title::after { content: ' ·'; color: var(--color-fg-tertiary); }
 .bookmark-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--color-bg-layer-3); color: var(--color-fg-secondary); font-size: 16px; font-weight: 600; }
 .bookmark-title { max-width: 90%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--font-caption); }

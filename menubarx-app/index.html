@@ -50,12 +50,13 @@
     <dialog id="bookmark-editor" class="bookmark-dialog">
       <form id="bookmark-form">
         <h2 id="bookmark-dialog-title">Edit favorite</h2>
-        <label>Site name<input id="favorite-title" name="title" maxlength="80" required /></label>
-        <label>Website address<input id="favorite-url" name="url" type="url" placeholder="https://example.com" required /></label>
-        <label>Tile icon (emoji or letter)<input id="favorite-icon" name="icon" maxlength="8" placeholder="A" /></label>
+        <p id="bookmark-dialog-site" class="bookmark-dialog-site" hidden></p>
+        <label id="favorite-title-field">Name<input id="favorite-title" name="title" maxlength="80" required /></label>
+        <label id="favorite-url-field">Website address<input id="favorite-url" name="url" type="url" placeholder="https://example.com" required /></label>
+        <label id="favorite-icon-field">Tile icon (emoji or letter)<input id="favorite-icon" name="icon" maxlength="8" placeholder="A" /></label>
         <label>Folder<input id="favorite-folder" name="folder" maxlength="40" placeholder="e.g. Work, Reading" list="favorite-folder-options" /></label>
         <datalist id="favorite-folder-options"></datalist>
-        <div class="dialog-actions"><button id="cancel-favorite" type="button">Cancel</button><button class="primary" type="submit">Save favorite</button></div>
+        <div class="dialog-actions"><button id="remove-favorite" type="button" hidden>Remove</button><button id="cancel-favorite" type="button">Cancel</button><button id="save-favorite" class="primary" type="submit">Save favorite</button></div>
       </form>
     </dialog>
     <script src="workspace.js"></script><script src="renderer.js"></script>
