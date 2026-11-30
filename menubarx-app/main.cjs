@@ -1147,17 +1147,8 @@ function showBrowserMenu() {
   const tab = activeTab()
   const template = [
     { label: 'New Tab', accelerator: settings.shortcuts.newTab || undefined, click: () => createNewTab() },
-    { label: 'Close Tab', accelerator: settings.shortcuts.closeTab || undefined, enabled: tabs.length > 1, click: () => closeTab(activeTabId) },
-    { label: 'Next Tab', accelerator: settings.shortcuts.nextTab || undefined, click: () => runShortcut('nextTab') },
-    { label: 'Previous Tab', accelerator: settings.shortcuts.previousTab || undefined, click: () => runShortcut('previousTab') },
-    ...tabs.slice(0, 9).map((item, index) => ({ label: `Tab ${index + 1}`, accelerator: settings.shortcuts[`selectTab${index + 1}`] || undefined, click: () => activateTab(item.id) })),
-    { type: 'separator' },
-    { label: 'Start Page', accelerator: settings.shortcuts.startPage || undefined, click: goHome },
     { label: 'Reload', accelerator: settings.shortcuts.reload || undefined, click: () => activeView?.webContents.reload() },
-    { label: 'Force Refresh', accelerator: settings.shortcuts.forceReload || undefined, click: () => activeView?.webContents.reloadIgnoringCache() },
     { label: 'Find in Page', accelerator: settings.shortcuts.findInPage || undefined, click: () => runShortcut('findInPage') },
-    { label: 'Open in Default Browser', accelerator: settings.shortcuts.openExternal || undefined, enabled: Boolean(tab.url), click: () => { if (tab.url) void shell.openExternal(tab.url) } },
-    { label: 'Clear Site Data…', enabled: Boolean(safePermissionOrigin(tab.url)), click: () => { void clearCurrentSiteData() } },
     { label: 'Auto Refresh', submenu: REFRESH_INTERVALS.map((seconds) => ({ label: seconds ? `${seconds < 60 ? `${seconds} seconds` : `${seconds / 60} minute${seconds === 60 ? '' : 's'}`}` : 'Off', type: 'radio', checked: (tab.refreshSeconds || 0) === seconds, click: () => setRefreshInterval(tab.id, seconds) })) },
     { label: 'Zoom', submenu: [
       { label: 'Zoom In', accelerator: settings.shortcuts.zoomIn || undefined, click: () => adjustZoom(0.5) },
@@ -1165,42 +1156,9 @@ function showBrowserMenu() {
       { label: 'Reset Zoom', accelerator: settings.shortcuts.zoomReset || undefined, click: resetZoom }
     ] },
     { type: 'separator' },
-    { label: settings.presentation === 'panel' ? (expandedPanelRestoreBounds ? 'Restore Panel Size' : 'Expand Panel') : (window?.isMaximized() ? 'Restore Window' : 'Maximize Window'), accelerator: settings.shortcuts.toggleSize || undefined, click: toggleWindowSize },
-    { label: isScreenFilled() ? 'Restore Screen Size' : 'Fill Current Screen', accelerator: settings.shortcuts.toggleFullscreen || undefined, click: toggleScreenFill },
-    { label: 'Mute Website Audio', type: 'checkbox', checked: Boolean(activeTab()?.muted), click: toggleMute },
-    { label: appMuteEnabled ? 'Unmute Floa' : 'Mute Floa', accelerator: settings.shortcuts.mediaMute || undefined, click: toggleAppMute },
-    { label: 'Keep on Top', type: 'checkbox', checked: pinned, click: () => { pinned = !pinned; window.setAlwaysOnTop(pinned, 'screen-saver'); sendState() } },
-    { label: 'Follow Across Spaces', type: 'checkbox', checked: settings.followSpaces, accelerator: settings.shortcuts.followSpaces || undefined, click: () => runShortcut('followSpaces') },
-    { label: cleanMode ? 'Show Browser Controls' : 'Clean Mode', type: 'checkbox', checked: cleanMode, accelerator: settings.shortcuts.cleanMode || undefined, click: () => runShortcut('cleanMode') },
-    { label: 'Click-through', type: 'checkbox', checked: clickThrough, enabled: clickThrough || isGlobalShortcutRegistered('clickThrough'), accelerator: settings.shortcuts.clickThrough || undefined, click: toggleClickThrough },
-    { label: 'Window Opacity', submenu: [
-      { label: 'Decrease opacity', accelerator: settings.shortcuts.opacityDown || undefined, click: () => changeOpacity(-0.05) },
-      { label: `Current: ${Math.round(settings.opacity * 100)}%`, enabled: false },
-      { label: 'Increase opacity', accelerator: settings.shortcuts.opacityUp || undefined, click: () => changeOpacity(0.05) },
-      { label: 'Reset opacity', click: () => { settings.opacity = 1; window.setOpacity(1); saveSoon(); sendState() }
-      }
-    ] },
-    { label: 'Window Positions', submenu: [
-      ...settings.windowPresets.map((preset, index) => ({ label: `${index + 1} · ${preset.name}`, accelerator: settings.shortcuts[`windowPreset${index + 1}`] || undefined, enabled: Boolean(preset.bounds), click: () => restoreWindowPreset(index) })),
-      { type: 'separator' },
-      ...settings.windowPresets.map((preset, index) => ({ label: `Save current to ${index + 1} · ${preset.name}`, accelerator: settings.shortcuts[`saveWindowPreset${index + 1}`] || undefined, click: () => saveWindowPreset(index) })),
-      { type: 'separator' },
-      { label: 'Reset window layout and presets', accelerator: settings.shortcuts.resetWindowPresets || undefined, click: resetWindowPresets }
-    ] },
-    { label: 'Local Video', submenu: [
-      { label: 'Open Video…', accelerator: settings.shortcuts.openLocalVideo || undefined, click: () => { void openLocalVideo() } },
-      { label: settings.mediaMuted ? 'Unmute Video' : 'Mute Video', click: toggleMediaMute },
-      { label: 'Decrease Video Volume', accelerator: settings.shortcuts.mediaVolumeDown || undefined, click: () => setMediaVolume(settings.mediaVolume - 0.05) },
-      { label: 'Increase Video Volume', accelerator: settings.shortcuts.mediaVolumeUp || undefined, click: () => setMediaVolume(settings.mediaVolume + 0.05) }
-    ] },
-    { type: 'separator' },
     { label: 'Settings…', accelerator: settings.shortcuts.settings || undefined, click: showSettingsPage },
     { label: 'Downloads…', accelerator: settings.shortcuts.downloads || undefined, click: showDownloadsWindow },
     { label: 'History…', accelerator: settings.shortcuts.history || undefined, click: showHistoryWindow },
-    { label: 'Notes…', accelerator: settings.shortcuts.openNotes || undefined, click: showNotesWindow },
-    { label: 'Book Reader…', accelerator: settings.shortcuts.openReader || undefined, click: showReaderWindow },
-    { label: 'Hide Window', accelerator: settings.shortcuts.hideWindow || undefined, click: () => window?.hide() },
-    { label: 'Quit Floa', role: 'quit' }
   ]
   Menu.buildFromTemplate(template).popup({ window })
 }
