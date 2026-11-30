@@ -628,7 +628,6 @@ function showWorkspacePage(workspace, focusAddress = false, browserTabId = '', d
     activeView = undefined
     activateTab(browserTabId || activeTabId, direction, previousView)
     if (focusAddress) {
-      activeView?.webContents.blur()
       window.webContents.focus()
       void window.webContents.executeJavaScript("document.querySelector('#address')?.focus(); document.querySelector('#address')?.select()")
     } else activeView?.webContents.focus()
@@ -1684,7 +1683,6 @@ function showBrowserWorkspace(focusAddress = false) {
   if (activeView?.getVisible()) activeView.webContents.focus()
   else window.webContents.focus()
   if (focusAddress) {
-    activeView?.webContents.blur()
     window.webContents.focus()
     void window.webContents.executeJavaScript("document.querySelector('#address')?.focus(); document.querySelector('#address')?.select()")
   }
