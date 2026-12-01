@@ -1780,7 +1780,7 @@ function bookmarkPopupBounds() {
   const content = window.getContentBounds()
   const workArea = screen.getDisplayMatching(window.getBounds()).workArea
   const width = 320
-  const height = 340
+  const height = Math.min(400, workArea.height - 16)
   const x = Math.min(Math.max(content.x + content.width - width - 44, workArea.x + 8), workArea.x + workArea.width - width - 8)
   const y = Math.min(Math.max(content.y + 42, workArea.y + 8), workArea.y + workArea.height - height - 8)
   return { x, y, width, height }
@@ -1815,7 +1815,7 @@ function openBookmarkPopup(bookmark, added) {
   const popup = new BrowserWindow({
     parent: window,
     width: 320,
-    height: 340,
+    height: 400,
     show: false,
     frame: false,
     transparent: true,
