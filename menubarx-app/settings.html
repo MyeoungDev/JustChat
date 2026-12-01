@@ -23,7 +23,7 @@
           <input name="followSpaces" type="checkbox" />
         </label>
         <label class="setting-toggle">
-          <span><strong>Enable global shortcuts</strong><small>Allow Floa shortcuts to work while another app is active. Turn this off to release them; shortcuts still work while Floa is focused.</small></span>
+          <span><strong>Enable global shortcuts</strong><small>Allow Option+G to show or hide Floa while another app is active. Other shortcuts work only while Floa is focused.</small></span>
           <input name="globalShortcutsEnabled" type="checkbox" />
         </label>
         <label class="setting-block">
@@ -35,7 +35,7 @@
           <input name="homepage" type="url" placeholder="https://example.com" autocomplete="url" />
         </label>
         <label class="setting-block">
-          <span><strong>Local video volume <output id="media-volume-value">100%</output></strong><small>Default volume for the floating local video player. Global video volume shortcuts work while another app is active.</small></span>
+          <span><strong>Local video volume <output id="media-volume-value">100%</output></strong><small>Default volume for the floating local video player. Volume shortcuts work while Floa is focused.</small></span>
           <input name="mediaVolume" type="range" min="0" max="1" step="0.05" />
         </label>
       </section>
@@ -111,7 +111,7 @@
 
       <section class="settings-section">
         <h2>Shortcuts</h2>
-        <p class="section-note">Select a shortcut and press the new key combination. Clear removes an optional shortcut. Global shortcuts work while another app is active.</p>
+        <p class="section-note">Select a shortcut and press the new key combination. Clear removes an optional shortcut. Only Option+G works while another app is active; all other shortcuts require Floa to be focused.</p>
         <div id="shortcut-list" class="shortcut-list"></div>
       </section>
 

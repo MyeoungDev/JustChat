@@ -34,12 +34,12 @@ button:focus-visible, input:focus-visible, dialog :focus-visible { outline: var(
 .tab-strip { height: 38px; flex: 0 0 38px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; background: var(--color-bg-tab-strip); border-bottom: 1px solid var(--color-border-subtle); }
 .tabs { grid-column: 1; grid-row: 1; height: 37px; min-width: 0; flex: 1 1 auto; padding: 4px 6px 0 8px; display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { height: 32px; min-width: 88px; max-width: 190px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px 8px 0 0; background: transparent; color: var(--color-fg-secondary); text-align: left; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.tab { width: 130px; height: 32px; min-width: 130px; max-width: 130px; flex: 0 0 130px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px 8px 0 0; background: transparent; color: var(--color-fg-secondary); text-align: left; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
 .tab:hover { background: var(--color-bg-hover); }
 .tab.active { border-color: var(--color-border-subtle); border-bottom-color: var(--color-bg-tab-active); background: var(--color-bg-tab-active); color: var(--color-fg-primary); }
-.tab-select { min-width: 0; height: 100%; flex: 1; border: 0; border-radius: var(--radius-small); padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.tab-select { min-width: 0; height: 100%; flex: 1; display: flex; align-items: center; border: 0; border-radius: var(--radius-small); padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .tab-select:focus-visible { outline: var(--focus-outline); outline-offset: -1px; }
-.tab-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tab-title { width: 0; min-width: 0; flex: 1 1 0%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tab-close { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-fg-tertiary); line-height: 1; padding: 0; }
 .tab-close:hover { background: var(--color-bg-pressed); color: var(--color-fg-primary); }
 .tab-pin { width: 20px; height: 20px; flex: 0 0 20px; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; opacity: 0; font-size: 11px; line-height: 1; }
@@ -50,7 +50,7 @@ button:focus-visible, input:focus-visible, dialog :focus-visible { outline: var(
 .new-tab:hover { background: var(--color-bg-pressed); }
 
 .home { min-height: 0; flex: 1; overflow: auto; background: var(--color-bg-canvas); }
-.home-inner { width: min(680px, calc(100% - 52px)); margin: 0 auto; padding: 48px 0 36px; }
+.home-inner { width: min(760px, calc(100% - 52px)); margin: 0 auto; padding: 36px 0 36px; }
 .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto 13px; border-radius: var(--radius-dialog); background: var(--color-fg-primary); color: var(--color-bg-layer-1); font-size: 21px; font-weight: 650; }
 h1 { margin: 0 0 23px; text-align: center; font-size: var(--font-title); line-height: var(--line-title); letter-spacing: -.35px; font-weight: 600; }
 .home-search { display: flex; gap: var(--space-2); padding: 6px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); background: var(--color-bg-layer-1); box-shadow: var(--shadow-card); }
@@ -58,22 +58,30 @@ h1 { margin: 0 0 23px; text-align: center; font-size: var(--font-title); line-he
 .home-search input { flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; padding: 0 10px; background: transparent; }
 .home-search button { min-width: 66px; border: 0; border-radius: var(--radius-control); padding: 0 16px; background: var(--color-accent); color: var(--color-fg-on-accent); font-weight: 600; }
 .home-search button:hover, .dialog-actions button.primary:hover { background: var(--color-accent-hover); }
-.bookmark-section { margin-top: 34px; }
+.bookmark-section { margin-top: 28px; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .section-heading h2 { margin: 0; font-size: var(--font-body); font-weight: 600; }
 .favorite-tools { display: flex; align-items: center; gap: 10px; }
 #favorite-folder-filter { max-width: 160px; height: 29px; padding: 0 7px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-layer-1); color: var(--color-fg-secondary); font: inherit; font-size: var(--font-small); }
 .text-button { min-height: 30px; padding: 4px 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-accent); font: inherit; font-size: var(--font-small); }
 .text-button:hover { background: var(--color-accent-subtle); }
-.bookmarks { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.bookmarks { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .bookmark-folder { min-width: 0; display: grid; gap: 8px; }
-.bookmark-folder-title { margin: 3px 0 0; color: var(--color-fg-tertiary); font-size: var(--font-small); font-weight: 600; }
-.bookmark-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 10px; }
-.bookmark-tile { position: relative; min-width: 0; height: 94px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--color-border-subtle); border-radius: 11px; background: color-mix(in srgb, var(--color-bg-layer-1) 92%, var(--color-bg-layer-2)); color: var(--color-fg-primary); transition: border-color 120ms ease, background-color 120ms ease; }
-.bookmark-tile:hover, .bookmark-tile:focus-within { border-color: var(--color-border); background: var(--color-bg-hover); }
+.bookmark-folder-title { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--color-fg-secondary); font-size: var(--font-small); font-weight: 600; }
+.bookmark-folder-count { min-width: 19px; padding: 1px 6px; border-radius: 10px; background: var(--color-bg-layer-2); color: var(--color-fg-tertiary); font-size: 10px; font-weight: 500; text-align: center; }
+.bookmark-folder-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bookmark-list-item { position: relative; min-width: 0; min-height: 52px; display: flex; align-items: center; padding: 4px 6px; border: 1px solid var(--color-border-subtle); border-radius: 8px; background: color-mix(in srgb, var(--color-bg-layer-1) 92%, var(--color-bg-layer-2)); transition: border-color 120ms ease, background-color 120ms ease; }
+.bookmark-list-item:hover, .bookmark-list-item:focus-within { border-color: var(--color-border); background: var(--color-bg-hover); }
+.bookmark-list-open { width: 100%; min-width: 0; min-height: 40px; height: auto; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 4px; text-align: left; }
+.bookmark-list-open .bookmark-icon { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 7px; font-size: 15px; }
+.bookmark-list-open .bookmark-details { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.bookmark-list-open .bookmark-title { max-width: 100%; font-size: var(--font-small); }
+.bookmark-host { overflow: hidden; color: var(--color-fg-tertiary); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .bookmark-open { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: inherit; background: transparent; color: inherit; }
-.bookmark-actions { position: absolute; top: 4px; right: 4px; display: none; gap: 2px; }
-.bookmark-tile:hover .bookmark-actions, .bookmark-tile:focus-within .bookmark-actions { display: flex; }
+.bookmark-open.bookmark-list-open { height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+.bookmark-actions { position: absolute; top: 50%; right: 6px; display: none; gap: 2px; transform: translateY(-50%); }
+.bookmark-list-item:hover .bookmark-list-open, .bookmark-list-item:focus-within .bookmark-list-open { padding-right: 82px; }
+.bookmark-list-item:hover .bookmark-actions, .bookmark-list-item:focus-within .bookmark-actions { display: flex; }
 .bookmark-action { width: 24px; height: 24px; padding: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); background: var(--color-bg-layer-1); color: var(--color-fg-secondary); font-size: 12px; }
 .bookmark-action:hover { background: var(--color-bg-pressed); color: var(--color-fg-primary); }
 .bookmark-dialog { width: min(420px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--color-border); border-radius: var(--radius-dialog); background: var(--color-bg-layer-1); color: var(--color-fg-primary); box-shadow: var(--shadow-dialog); }
@@ -105,7 +113,9 @@ h1 { margin: 0 0 23px; text-align: center; font-size: var(--font-title); line-he
   .toolbar { padding-inline: 6px; }
   .toolbar-primary { grid-template-columns: auto minmax(48px, 1fr) auto; gap: 3px; }
   .toolbar-actions { gap: 0; }
+  .home-inner { width: calc(100% - 32px); padding-top: 28px; }
+  .bookmark-folder-list { grid-template-columns: 1fr; }
   .toolbar button { width: 27px; min-width: 27px; height: 28px; }
   .toolbar button svg { width: 15px; height: 15px; }
-  .tab { min-width: 76px; }
+  .tab { width: 100px; min-width: 100px; max-width: 100px; flex-basis: 100px; }
 }

@@ -44,8 +44,10 @@
       button.addEventListener('click', () => {
         input.value = emoji
         input.dispatchEvent(new Event('input', { bubbles: true }))
+        root.dispatchEvent(new CustomEvent('bookmark-icon-selected', { bubbles: true, detail: { emoji } }))
         update()
-        input.focus()
+        if (input.type === 'hidden') search.focus()
+        else input.focus()
       })
       button.addEventListener('keydown', event => {
         if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(event.key)) return

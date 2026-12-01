@@ -10,29 +10,31 @@
   </head>
   <body>
     <main class="bookmark-popover">
-      <header>
-        <h1 id="title">Bookmark added</h1>
-        <p id="site"></p>
-      </header>
       <form id="form">
-        <label>Name<input id="name" maxlength="80" required /></label>
-        <label>Icon or emoji<input id="icon" maxlength="8" placeholder="🌐" /></label>
-        <section id="icon-picker" class="bookmark-icon-picker" aria-label="Choose an emoji">
+        <header>
+          <div class="bookmark-title-row">
+            <label class="bookmark-name-field"><span class="visually-hidden">Title</span><input id="name" maxlength="80" required aria-label="Bookmark title" /></label>
+            <button id="icon-toggle" class="bookmark-icon-toggle" type="button" aria-label="Choose bookmark emoji" aria-expanded="false">🌐</button>
+          </div>
+          <p id="site"></p>
+        </header>
+        <input id="icon" type="hidden" value="🌐" />
+        <section id="icon-picker" class="bookmark-icon-picker" aria-label="Choose an emoji" hidden>
           <div class="bookmark-emoji-controls"><input class="bookmark-emoji-search" type="search" placeholder="Search emoji" aria-label="Search emoji" /><select class="bookmark-emoji-category" aria-label="Emoji category"><option>All</option><option>Smileys</option><option>People</option><option>Nature</option><option>Food</option><option>Travel</option><option>Activities</option><option>Objects</option><option>Symbols</option><option>Flags</option></select></div>
           <div class="bookmark-icon-choices" aria-label="Emoji choices"></div><p class="bookmark-emoji-empty" hidden>No emoji found.</p>
         </section>
-        <label>Folder<input id="folder" maxlength="40" list="folders" placeholder="Bookmarks bar" /></label>
+        <label>Folder<input id="folder" maxlength="40" list="folders" placeholder="Choose or create a folder" /></label>
         <datalist id="folders"></datalist>
+        <section class="bookmark-folder-picker" aria-label="Existing folders" hidden>
+          <p>Folders and saved sites</p>
+          <div id="folder-groups" class="bookmark-folder-groups"></div>
+        </section>
         <p id="error" role="alert" hidden></p>
         <div class="actions">
           <button id="remove" type="button">Remove</button>
-          <button class="primary" type="submit">Done</button>
+          <button class="primary" type="submit">Save</button>
         </div>
       </form>
-      <section id="result" class="bookmark-result" hidden>
-        <p id="result-message"></p>
-        <button id="result-done" type="button">Done</button>
-      </section>
     </main>
     <script src="bookmark-icon-picker.js"></script>
     <script src="bookmark-popup.js"></script>

@@ -31,30 +31,30 @@ const SEARCH_ENGINES = [
 const SESSION_PARTITION = 'persist:menubarx-profile'
 const REFRESH_INTERVALS = [0, 15, 30, 60, 300]
 const SHORTCUT_DEFINITIONS = [
-  { id: 'togglePanel', label: 'Show or hide Floa', description: 'Global shortcut; works while another app is focused.', default: 'Alt+G', global: true },
-  { id: 'followSpaces', label: 'Follow across Spaces', description: 'Global shortcut; works while another app is focused.', default: 'Alt+Command+F', global: true },
-  { id: 'opacityDown', label: 'Decrease window opacity', default: 'Alt+Command+Comma', global: true },
-  { id: 'opacityUp', label: 'Increase window opacity', default: 'Alt+Command+Period', global: true },
-  { id: 'cleanMode', label: 'Toggle Clean Mode', default: 'Alt+Command+C', global: true },
-  { id: 'clickThrough', label: 'Toggle click-through', default: 'Alt+Command+P', global: true },
-  ...Array.from({ length: 5 }, (_, index) => ({ id: `windowPreset${index + 1}`, label: `Apply window preset ${index + 1}`, default: `Alt+CommandOrControl+${index + 1}`, global: true })),
-  ...Array.from({ length: 5 }, (_, index) => ({ id: `saveWindowPreset${index + 1}`, label: `Save window preset ${index + 1}`, default: `Alt+Shift+CommandOrControl+${index + 1}`, global: true })),
-  { id: 'resetWindowPresets', label: 'Reset window layout and presets', default: 'Alt+CommandOrControl+0', global: true },
-  { id: 'moveWindowLeft', label: 'Move window left', default: 'Alt+CommandOrControl+Left', global: true },
-  { id: 'moveWindowRight', label: 'Move window right', default: 'Alt+CommandOrControl+Right', global: true },
-  { id: 'moveWindowUp', label: 'Move window up', default: 'Alt+CommandOrControl+Up', global: true },
-  { id: 'moveWindowDown', label: 'Move window down', default: 'Alt+CommandOrControl+Down', global: true },
-  { id: 'openLocalVideo', label: 'Open local video', default: 'Alt+Command+O', global: true },
-  { id: 'mediaMute', label: 'Mute or unmute the whole app', default: 'Alt+Command+M', global: true },
-  { id: 'mediaVolumeDown', label: 'Decrease local video volume', default: 'Alt+Command+-', global: true },
-  { id: 'mediaVolumeUp', label: 'Increase local video volume', default: 'Alt+Command+=', global: true },
-  { id: 'openBrowserWorkspace', label: 'Open Browser tab', default: 'Alt+Command+B', global: true },
-  { id: 'openNotes', label: 'Open Notes', default: 'Alt+Command+N', global: true },
-  { id: 'cycleWorkspace', label: 'Cycle Browser, Notes, and Reader', default: 'Alt+Command+S', global: true },
-  { id: 'nextTabGlobal', label: 'Select next Floa tab from any app', default: 'Alt+Command+Tab', global: true },
-  { id: 'previousTabGlobal', label: 'Select previous Floa tab from any app', default: 'Alt+Shift+Command+Tab', global: true },
-  { id: 'quitApp', label: 'Quit Floa', default: 'Alt+Command+X', global: true },
-  { id: 'focusAddressGlobal', label: 'Focus address bar from any app', description: 'Global shortcut; works while another app is focused.', default: 'CommandOrControl+/', global: true },
+  { id: 'togglePanel', label: 'Show or hide Floa', default: 'Alt+G', global: true },
+  { id: 'followSpaces', label: 'Follow across Spaces', default: 'Alt+Command+F' },
+  { id: 'opacityDown', label: 'Decrease window opacity', default: 'Alt+Command+Comma' },
+  { id: 'opacityUp', label: 'Increase window opacity', default: 'Alt+Command+Period' },
+  { id: 'cleanMode', label: 'Toggle Clean Mode', default: 'Alt+Command+C' },
+  { id: 'clickThrough', label: 'Toggle click-through', default: 'Alt+Command+P' },
+  ...Array.from({ length: 5 }, (_, index) => ({ id: `windowPreset${index + 1}`, label: `Apply window preset ${index + 1}`, default: `Alt+CommandOrControl+${index + 1}` })),
+  ...Array.from({ length: 5 }, (_, index) => ({ id: `saveWindowPreset${index + 1}`, label: `Save window preset ${index + 1}`, default: `Alt+Shift+CommandOrControl+${index + 1}` })),
+  { id: 'resetWindowPresets', label: 'Reset window layout and presets', default: 'Alt+CommandOrControl+0' },
+  { id: 'moveWindowLeft', label: 'Move window left', default: 'Alt+CommandOrControl+Left' },
+  { id: 'moveWindowRight', label: 'Move window right', default: 'Alt+CommandOrControl+Right' },
+  { id: 'moveWindowUp', label: 'Move window up', default: 'Alt+CommandOrControl+Up' },
+  { id: 'moveWindowDown', label: 'Move window down', default: 'Alt+CommandOrControl+Down' },
+  { id: 'openLocalVideo', label: 'Open local video', default: 'Alt+Command+O' },
+  { id: 'mediaMute', label: 'Mute or unmute the whole app', default: 'Alt+Command+M' },
+  { id: 'mediaVolumeDown', label: 'Decrease local video volume', default: 'Alt+Command+-' },
+  { id: 'mediaVolumeUp', label: 'Increase local video volume', default: 'Alt+Command+=' },
+  { id: 'openBrowserWorkspace', label: 'Open Browser tab', default: 'Alt+Command+B' },
+  { id: 'openNotes', label: 'Open Notes', default: 'Alt+Command+N' },
+  { id: 'cycleWorkspace', label: 'Cycle Browser, Notes, and Reader', default: 'Alt+Command+S' },
+  { id: 'nextTabGlobal', label: 'Select next Floa tab', default: 'Alt+Command+Tab' },
+  { id: 'previousTabGlobal', label: 'Select previous Floa tab', default: 'Alt+Shift+Command+Tab' },
+  { id: 'quitApp', label: 'Quit Floa', default: 'Alt+Command+X' },
+  { id: 'focusAddressGlobal', label: 'Focus address bar', default: 'CommandOrControl+/' },
   { id: 'shortcutsSettings', label: 'Open Settings shortcuts', default: 'CommandOrControl+Shift+/', workspaceShared: true },
   { id: 'noteNew', label: 'New note', default: 'CommandOrControl+N', noteOnly: true },
   { id: 'noteNewAlternate', label: 'New note', default: 'CommandOrControl+T', noteOnly: true },
@@ -64,7 +64,7 @@ const SHORTCUT_DEFINITIONS = [
   { id: 'noteBold', label: 'Bold note text', default: 'CommandOrControl+B', noteOnly: true },
   { id: 'noteItalic', label: 'Italicize note text', default: 'CommandOrControl+I', noteOnly: true },
   { id: 'noteUnderline', label: 'Underline note text', default: 'CommandOrControl+U', noteOnly: true },
-  { id: 'openReader', label: 'Open Book Reader', default: 'Alt+Command+R', global: true },
+  { id: 'openReader', label: 'Open Book Reader', default: 'Alt+Command+R' },
   { id: 'readerOpen', label: 'Import a book or document', default: 'CommandOrControl+O', readerOnly: true },
   { id: 'readerSearch', label: 'Find in book', default: 'CommandOrControl+F', readerOnly: true },
   { id: 'readerPrevious', label: 'Previous page', default: 'CommandOrControl+PageUp', readerOnly: true },
@@ -1470,8 +1470,6 @@ function registerGlobalShortcuts(shortcuts) {
       return false
     }
   }
-  const fallback = 'CommandOrControl+Shift+Space'
-  if (!Object.values(shortcuts).includes(fallback)) tryRegisterGlobalShortcut(fallback, showPanel, 'togglePanel')
   panelShortcut = shortcuts.togglePanel
   return true
 }
@@ -1776,27 +1774,31 @@ function toggleScreenFill() {
   sendState()
 }
 
-function bookmarkPopupBounds() {
+function bookmarkPopupBounds(requestedHeight = 230) {
   const content = window.getContentBounds()
   const workArea = screen.getDisplayMatching(window.getBounds()).workArea
   const width = 320
-  const height = Math.min(480, workArea.height - 16)
+  const height = Math.min(Math.max(230, Math.ceil(requestedHeight)), 480, workArea.height - 16)
   const x = Math.min(Math.max(content.x + content.width - width - 44, workArea.x + 8), workArea.x + workArea.width - width - 8)
   const y = Math.min(Math.max(content.y + 42, workArea.y + 8), workArea.y + workArea.height - height - 8)
   return { x, y, width, height }
 }
 
-function updateBookmarkPopupBounds() {
+function updateBookmarkPopupBounds(height = 230) {
   if (!bookmarkPopupWindow || bookmarkPopupWindow.isDestroyed() || !window || window.isDestroyed()) return
-  bookmarkPopupWindow.setBounds(bookmarkPopupBounds())
+  bookmarkPopupWindow.setBounds(bookmarkPopupBounds(height))
 }
 
 function bookmarkPopupState(bookmark, added) {
+  const folders = [...new Set(bookmarkItems.map((item) => String(item.folder || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b))
   return {
     bookmark: { title: bookmark.title, url: bookmark.url, icon: bookmark.icon || '🌐', folder: bookmark.folder || '' },
     added,
     site: safeHost(bookmark.url),
-    folders: [...new Set(bookmarkItems.map((item) => item.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+    folderGroups: folders.map((name) => ({
+      name,
+      items: bookmarkItems.filter((item) => String(item.folder || '').trim() === name).map((item) => ({ title: item.title }))
+    }))
   }
 }
 
@@ -1815,7 +1817,7 @@ function openBookmarkPopup(bookmark, added) {
   const popup = new BrowserWindow({
     parent: window,
     width: 320,
-    height: 480,
+    height: 230,
     show: false,
     frame: false,
     transparent: true,
@@ -2146,6 +2148,13 @@ ipcMain.handle('bookmark:edit-current', (event) => {
   if (!requirePanel(event)) return null
   return editCurrentBookmark(activeTabId)
 })
+ipcMain.on('bookmark-popup:resize', (event, height) => {
+  if (!bookmarkPopupWindow || bookmarkPopupWindow.isDestroyed() || event.sender !== bookmarkPopupWindow.webContents) return
+  const requestedHeight = Number(height)
+  if (!Number.isFinite(requestedHeight)) return
+  updateBookmarkPopupBounds(requestedHeight)
+})
+
 ipcMain.handle('bookmark-popup:save', (event, input = {}) => {
   if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id || !bookmarkPopupItem) return null
   const result = saveBookmarkRecord({
@@ -2157,10 +2166,6 @@ ipcMain.handle('bookmark-popup:save', (event, input = {}) => {
   })
   if (!result.error) {
     bookmarkPopupItem = result.item
-    if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) {
-      bookmarkPopupWindow.webContents.send('bookmark-popup:saved')
-      setTimeout(() => { if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) bookmarkPopupWindow.close() }, 1400)
-    }
   }
   return result.error ? result : { ok: true }
 })
@@ -2168,8 +2173,6 @@ ipcMain.handle('bookmark-popup:remove', (event) => {
   if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id || !bookmarkPopupItem) return false
   bookmarkItems = bookmarkItems.filter((item) => item.url !== bookmarkPopupItem.url)
   saveSoon(); sendState()
-  bookmarkPopupWindow.webContents.send('bookmark-popup:removed')
-  setTimeout(() => { if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) bookmarkPopupWindow.close() }, 1800)
   return true
 })
 ipcMain.handle('bookmark-popup:close', (event) => {

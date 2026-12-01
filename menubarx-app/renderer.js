@@ -169,15 +169,18 @@ function renderBookmarks() {
   }
   for (const [folder, items] of grouped) {
     const group = document.createElement('section'); group.className = 'bookmark-folder'
-    const heading = document.createElement('h3'); heading.className = 'bookmark-folder-title'; heading.textContent = folder
-    const grid = document.createElement('div'); grid.className = 'bookmark-folder-grid'
-    group.append(heading, grid); container.append(group)
+    const heading = document.createElement('h3'); heading.className = 'bookmark-folder-title'
+    const folderName = document.createElement('span'); folderName.textContent = `${folder === 'Unfiled' ? '☆' : '📁'} ${folder}`
+    const folderCount = document.createElement('span'); folderCount.className = 'bookmark-folder-count'; folderCount.textContent = String(items.length)
+    heading.append(folderName, folderCount)
+    const list = document.createElement('div'); list.className = 'bookmark-folder-list'
+    group.append(heading, list); container.append(group)
     for (const item of items) {
     const tile = document.createElement('article')
-    tile.className = 'bookmark-tile'
+    tile.className = 'bookmark-list-item'
     tile.title = item.url
     const button = document.createElement('button')
-    button.className = 'bookmark-open'
+    button.className = 'bookmark-open bookmark-list-open'
     button.type = 'button'
     const icon = document.createElement('span')
     icon.className = 'bookmark-icon'
@@ -185,7 +188,13 @@ function renderBookmarks() {
     const title = document.createElement('span')
     title.className = 'bookmark-title'
     title.textContent = item.title
-    button.append(icon, title)
+    const details = document.createElement('span')
+    details.className = 'bookmark-details'
+    const host = document.createElement('span')
+    host.className = 'bookmark-host'
+    try { host.textContent = new URL(item.url).hostname.replace(/^www\./, '') } catch { host.textContent = item.url }
+    details.append(title, host)
+    button.append(icon, details)
     button.addEventListener('click', () => api.openBookmark(item.url))
     const actions = document.createElement('div')
     actions.className = 'bookmark-actions'
@@ -206,7 +215,7 @@ function renderBookmarks() {
       actions.append(control)
     }
     tile.append(button, actions)
-    grid.append(tile)
+    list.append(tile)
     }
   }
 }

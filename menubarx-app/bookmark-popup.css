@@ -4,9 +4,14 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 body { background: transparent; color: var(--color-fg-primary); font: 13px/1.4 system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 .bookmark-popover { height: 100%; overflow-y: auto; padding: 14px 16px 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-bg-layer-1); box-shadow: 0 6px 24px rgb(0 0 0 / 24%); scrollbar-width: thin; }
 header { margin-bottom: 12px; }
-h1 { margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; }
+.bookmark-title-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 8px; align-items: center; }
+.bookmark-name-field { display: block; min-width: 0; }
+.bookmark-name-field input { height: 36px; font-size: 14px; font-weight: 600; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.bookmark-icon-toggle { width: 36px; min-width: 36px; height: 36px; padding: 0; border-color: var(--color-border); border-radius: 8px; font-size: 20px; }
+.bookmark-icon-toggle[aria-expanded="true"] { border-color: var(--color-accent); background: var(--color-accent-subtle); }
 #site { margin: 2px 0 0; overflow: hidden; color: var(--color-fg-secondary); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-form { display: grid; gap: 10px; }
+form { display: grid; gap: 9px; }
 label { display: grid; gap: 4px; color: var(--color-fg-secondary); font-size: 11px; }
 input { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 6px; outline: none; background: var(--color-bg-layer-2); color: var(--color-fg-primary); font: inherit; font-size: 12px; }
 input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 22%, transparent); }
@@ -16,5 +21,12 @@ button:hover { background: var(--color-bg-hover); }
 button.primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-fg-on-accent); }
 button.primary:hover { background: var(--color-accent-hover); }
 #error { margin: -4px 0 0; color: var(--color-danger); font-size: 11px; }
-.bookmark-result { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
-.bookmark-result p { margin: 0; color: var(--color-fg-secondary); font-size: 12px; }
+.bookmark-folder-picker { display: grid; gap: 5px; max-height: 132px; overflow-y: auto; padding: 7px; border: 1px solid var(--color-border-subtle); border-radius: 7px; background: var(--color-bg-layer-1); }
+.bookmark-folder-picker > p { margin: 0 0 2px; color: var(--color-fg-tertiary); font-size: 10px; font-weight: 600; }
+.bookmark-folder-groups { display: grid; gap: 5px; }
+.bookmark-folder-group { min-width: 0; }
+.bookmark-folder-choice { display: flex; width: 100%; min-width: 0; height: 26px; align-items: center; justify-content: space-between; border: 0; background: transparent; text-align: left; }
+.bookmark-folder-choice strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; }
+.bookmark-folder-choice span { color: var(--color-fg-tertiary); font-size: 10px; }
+.bookmark-folder-group ul { display: grid; gap: 2px; margin: 0 0 4px 20px; padding-left: 12px; color: var(--color-fg-secondary); font-size: 10px; }
+.bookmark-folder-group li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
