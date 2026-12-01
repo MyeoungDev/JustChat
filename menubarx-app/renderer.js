@@ -13,7 +13,7 @@ let editingBookmarkUrl = ''
 let findRequestId = 0
 let findQuery = ''
 let lastStateRevision = -1
-const favoriteIconPicker = window.createBookmarkIconPicker(document.querySelector('#favorite-icon-choices'), document.querySelector('#favorite-icon'))
+const favoriteIconPicker = window.createBookmarkIconPicker(document.querySelector('#favorite-icon-picker'), document.querySelector('#favorite-icon'))
 
 function receiveState(next) {
   if (!next) return

@@ -54,7 +54,10 @@
         <label>Site name<input id="favorite-title" name="title" maxlength="80" required /></label>
         <label>Website address<input id="favorite-url" name="url" type="url" placeholder="https://example.com" required /></label>
         <label>Icon or emoji<input id="favorite-icon" name="icon" maxlength="8" placeholder="🌐" /></label>
-        <div id="favorite-icon-choices" class="bookmark-icon-choices" aria-label="Choose an icon"></div>
+        <section id="favorite-icon-picker" class="bookmark-icon-picker" aria-label="Choose an emoji">
+          <div class="bookmark-emoji-controls"><input class="bookmark-emoji-search" type="search" placeholder="Search emoji" aria-label="Search emoji" /><select class="bookmark-emoji-category" aria-label="Emoji category"><option>All</option><option>Smileys</option><option>People</option><option>Nature</option><option>Food</option><option>Travel</option><option>Activities</option><option>Objects</option><option>Symbols</option><option>Flags</option></select></div>
+          <div class="bookmark-icon-choices" aria-label="Emoji choices"></div><p class="bookmark-emoji-empty" hidden>No emoji found.</p>
+        </section>
         <label>Folder<input id="favorite-folder" name="folder" maxlength="40" placeholder="e.g. Work, Reading" list="favorite-folder-options" /></label>
         <datalist id="favorite-folder-options"></datalist>
         <div class="dialog-actions"><button id="cancel-favorite" type="button">Cancel</button><button class="primary" type="submit">Save favorite</button></div>

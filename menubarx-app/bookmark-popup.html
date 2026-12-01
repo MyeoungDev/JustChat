@@ -17,7 +17,10 @@
       <form id="form">
         <label>Name<input id="name" maxlength="80" required /></label>
         <label>Icon or emoji<input id="icon" maxlength="8" placeholder="🌐" /></label>
-        <div id="icon-choices" class="bookmark-icon-choices" aria-label="Choose an icon"></div>
+        <section id="icon-picker" class="bookmark-icon-picker" aria-label="Choose an emoji">
+          <div class="bookmark-emoji-controls"><input class="bookmark-emoji-search" type="search" placeholder="Search emoji" aria-label="Search emoji" /><select class="bookmark-emoji-category" aria-label="Emoji category"><option>All</option><option>Smileys</option><option>People</option><option>Nature</option><option>Food</option><option>Travel</option><option>Activities</option><option>Objects</option><option>Symbols</option><option>Flags</option></select></div>
+          <div class="bookmark-icon-choices" aria-label="Emoji choices"></div><p class="bookmark-emoji-empty" hidden>No emoji found.</p>
+        </section>
         <label>Folder<input id="folder" maxlength="40" list="folders" placeholder="Bookmarks bar" /></label>
         <datalist id="folders"></datalist>
         <p id="error" role="alert" hidden></p>

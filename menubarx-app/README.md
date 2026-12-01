@@ -24,7 +24,7 @@ Floa is a floating browser window shown above other apps and available from the 
 - In-place settings view in the floating window
 - Expand/restore and screen-fill controls with configurable shortcuts
 - Editable and reorderable start page favorites with named folders and folder filtering
-- Favorite tiles suggest an icon by site category, with curated emoji and custom emoji/letter choices; `Command+D` toggles a site bookmark
+- Favorite tiles suggest an icon by site category and provide searchable, categorized emoji choices plus custom emoji/letter input; `Command+D` toggles a site bookmark
 - Pinned tabs cannot be closed or discarded and restore after relaunch, including when ordinary tab restoration is disabled
 - Idle WebContents discard policy for inactive tabs
 - Download history with pause, cancel, resume attempts, progress and reveal-in-Finder actions

@@ -43,7 +43,7 @@
 - Spacing/layout rhythm: 4 px base grid with 4/8/12/16/20/24/32 px tokens. The 46 px toolbar places navigation, address, Favorite, and Actions on one line. The 38 px tab strip combines website tabs and new-tab control with three right-aligned workspace icon buttons. The embedded browser and utility views begin below this 84 px shell. Keep page controls visually grouped and the floating web content dominant.
 - Shape/radius/elevation: 4 px small, 7 px control, 9 px card, 13 px dialog radii. Use soft low-contrast separators, subtly tinted active tabs, and restrained elevation for transient dialogs/popovers.
 - Motion: Control+Tab and Control+Shift+Tab slide the selected content horizontally for 180 ms in the direction of travel. Rapid input follows the latest selection. Honor `prefers-reduced-motion` by skipping the slide.
-- Imagery/iconography: Simple symbols, a curated OS emoji set, and user-entered emoji or letters for favorite tiles; suggest a small semantic emoji by site category. Keep labels and tooltips for icon-only controls.
+- Imagery/iconography: Simple symbols, a searchable and categorized emoji picker, and user-entered emoji or letters for favorite tiles; suggest a small semantic emoji by site category. Keep labels and tooltips for icon-only controls.
 
 ## Components
 - Existing components to reuse: Shared semantic CSS variables from `design-tokens.css`; native HTML buttons, inputs, selects, dialog, and form controls.

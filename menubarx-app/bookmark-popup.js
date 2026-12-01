@@ -9,7 +9,7 @@ const error = document.querySelector('#error')
 const form = document.querySelector('#form')
 const resultPanel = document.querySelector('#result')
 const resultMessage = document.querySelector('#result-message')
-const iconPicker = window.createBookmarkIconPicker(document.querySelector('#icon-choices'), iconInput)
+const iconPicker = window.createBookmarkIconPicker(document.querySelector('#icon-picker'), iconInput)
 
 api.onState((state) => {
   title.textContent = state.added ? 'Bookmark added' : 'Edit bookmark'
