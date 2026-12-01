@@ -1045,7 +1045,9 @@ function makeView(record) {
   contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
     if (isMainFrame && code !== -3) {
       console.warn(`Page load failed (${code}): ${description}`)
-      if (window && !window.isDestroyed() && record.id === activeTabId) window.webContents.send('app:navigate-error', description)
+      if (window && !window.isDestroyed() && record.id === activeTabId && tabs.some((tab) => tab.id === record.id) && views.get(record.id) === view) {
+        window.webContents.send('app:navigate-error', description)
+      }
     }
   })
   contents.on('context-menu', (_event, params) => {
@@ -1071,7 +1073,7 @@ function activateTab(id, direction = 0, previousOverride) {
   if (!target) return
   const previousView = previousOverride || activeView
   const previousId = activeTabId
-  if (previousId !== id) scheduleTabDiscard(previousId)
+  if (previousId !== id && tabs.some((tab) => tab.id === previousId)) scheduleTabDiscard(previousId)
   clearTimeout(idleDiscardTimers.get(id)); idleDiscardTimers.delete(id)
   activeTabId = id
   activeView = views.get(id)
@@ -1094,9 +1096,14 @@ function navigate(input) {
   record.url = url
   record.title = safeHost(url)
   if (activeView && !activeView.webContents.isDestroyed()) {
-    activeView.setVisible(true)
-    void activeView.webContents.loadURL(url).catch((error) => {
-      if (window && !window.isDestroyed()) window.webContents.send('app:navigate-error', error.message)
+    const navigatingView = activeView
+    const navigatingTabId = record.id
+    navigatingView.setVisible(true)
+    void navigatingView.webContents.loadURL(url).catch((error) => {
+      if (window && !window.isDestroyed() && activeTabId === navigatingTabId
+        && views.get(navigatingTabId) === navigatingView && !navigatingView.webContents.isDestroyed()) {
+        window.webContents.send('app:navigate-error', error.message)
+      }
     })
   }
   saveSoon(); sendState()
@@ -1614,13 +1621,15 @@ function closeTab(id) {
   if (index < 0 || tabs[index].pinned) return
   const closingActive = id === activeTabId
   const closingView = views.get(id)
-  if (closingActive && activeView) { window.contentView.removeChildView(activeView); activeView = undefined }
-  disposeView(closingView); views.delete(id); tabs.splice(index, 1)
+  if (closingActive && activeView === closingView) { window.contentView.removeChildView(activeView); activeView = undefined }
+  views.delete(id)
+  tabs.splice(index, 1)
   clearInterval(refreshTimers.get(id)); refreshTimers.delete(id)
   clearTimeout(idleDiscardTimers.get(id)); idleDiscardTimers.delete(id)
   if (closingActive && workspaceMode === 'browser') activateTab(tabs[Math.max(0, index - 1)].id)
   else if (closingActive) { activeTabId = tabs[Math.max(0, index - 1)].id; saveSoon(); sendState() }
   else { saveSoon(); sendState() }
+  disposeView(closingView)
 }
 
 function toggleTabPin(id) {
