@@ -2,7 +2,7 @@
 
 ## Source of truth
 - Status: Active for MVP
-- Last refreshed: 2026-11-27
+- Last refreshed: 2026-12-01
 - Primary product surfaces: one floating app window with Browser, Notes, and Reader workspaces; browser tabs inside Browser; expanded and screen-filling states, saved position presets, opacity and Clean Mode, click-through, address/search controls, folder-grouped favorites start page, browsing history, settings, downloads, local video player
 - Evidence reviewed: `README.md`, browser/settings/utility HTML, JS and CSS, the captured Glaso tour frames and interaction matrix in `../docs/artifacts/glaso/`, and REA findings in `../docs/menubarx-rea.md`
 - Design-system reference: Glaso guided product animation captures in `../docs/artifacts/glaso/tour-frame-01.png` through `tour-frame-05.png` and its observed interaction/shortcut matrix in `../docs/artifacts/glaso/analysis.md`. Chrome's neutral white/gray light surfaces, charcoal dark surfaces, and blue focus/action colors guide the app palette.
@@ -16,7 +16,7 @@
 ## Product goals
 - Goals: Keep frequently used websites in one floating browser separate from the main browser, preserve website sessions, make Notes and Reader reachable without spawning overlapping utility windows.
 - Non-goals: Replace a full browser, synchronize data, sell subscriptions, or provide an extension ecosystem in the MVP.
-- Success signals: Quick open/close, predictable navigation and focus, switching between Browser/Notes/Reader without creating additional top-level windows, favorites and browser tabs restored after restart, and clear state in the compact window.
+- Success signals: Quick open/close, predictable navigation and focus, switching between Browser/Notes/Reader without creating additional top-level windows, pinned tabs surviving close attempts and restart, favorites with recognizable selectable icons, and clear state in the compact window.
 
 ## Personas and jobs
 - Primary personas: macOS and Windows users who need quick access to a few web apps while working elsewhere.
@@ -43,17 +43,17 @@
 - Spacing/layout rhythm: 4 px base grid with 4/8/12/16/20/24/32 px tokens. The 46 px toolbar places navigation, address, Favorite, and Actions on one line. The 38 px tab strip combines website tabs and new-tab control with three right-aligned workspace icon buttons. The embedded browser and utility views begin below this 84 px shell. Keep page controls visually grouped and the floating web content dominant.
 - Shape/radius/elevation: 4 px small, 7 px control, 9 px card, 13 px dialog radii. Use soft low-contrast separators, subtly tinted active tabs, and restrained elevation for transient dialogs/popovers.
 - Motion: Control+Tab and Control+Shift+Tab slide the selected content horizontally for 180 ms in the direction of travel. Rapid input follows the latest selection. Honor `prefers-reduced-motion` by skipping the slide.
-- Imagery/iconography: Simple symbols and user-provided/generated letter tiles; no copied product artwork. Keep labels and tooltips for icon-only controls.
+- Imagery/iconography: Simple symbols, a curated OS emoji set, and user-entered emoji or letters for favorite tiles; suggest a small semantic emoji by site category. Keep labels and tooltips for icon-only controls.
 
 ## Components
 - Existing components to reuse: Shared semantic CSS variables from `design-tokens.css`; native HTML buttons, inputs, selects, dialog, and form controls.
-- New/changed components: Minimal browser toolbar with an Actions menu, tab strip, address/search field, folder-grouped favorites tiles/editor, grouped settings rows, shortcut recorder, permission entries, download progress rows.
+- New/changed components: Minimal browser toolbar with an Actions menu, tab strip with pin/unpin actions, address/search field, folder-grouped favorites tiles/editor with a curated icon picker, grouped settings rows, shortcut recorder, permission entries, download progress rows.
 - Variants and states: Rest/hover/pressed/selected/disabled/focus-visible; empty and populated favorites/downloads; active/discarded tabs; success/error/warning notices; light/dark/forced-color themes.
 - Token/component ownership: `design-tokens.css` owns color, spacing, type, radius, stroke, shadow, and focus tokens. `style.css`, `settings.css`, `downloads.css`, and the Notes/Reader/media styles own surface-specific layout and component styles.
 
 ## Accessibility
 - Target standard: WCAG 2.2 AA as the implementation target; verify contrast for actual rendered combinations before release.
-- Keyboard/focus behavior: Shortcuts are configurable in Settings; Option+Command+B/N/R opens Browser, Notes, or Reader. Option+Command+Tab and Option+Shift+Command+Tab cycle all website and workspace tabs from any app; Control+Tab and Control+Shift+Tab cycle them inside Floa. Left/Right Arrow and Home/End move through the workspace strip. Option+Command+S cycles workspaces. Option+G toggles the floating window, Option+Command+F toggles Spaces follow, Option+Command+C toggles Clean Mode, and Option+Command+P toggles click-through. Command+Y opens local browsing History; Command+F opens in-page search. Enter and the previous/next controls move through matches, while Escape closes search and returns focus to the page. Option+Command+Comma/Period adjusts opacity. Option+Command+1–5 restores saved window positions, Option+Shift+Command+1–5 saves them, Option+Command+Arrow moves the window, and Option+Command+0 resets its layout. Escape exits Clean Mode or screen-fill mode, or returns from Settings to the previous browser screen. Toolbar actions use familiar icons with accessible names, shortcut tooltips on hover/focus, and exposed pressed states. Dialog close must return focus to the invoking control.
+- Keyboard/focus behavior: Shortcuts are configurable in Settings; Command+D toggles the current Browser page bookmark (Notes duplicate and Reader bookmark keep their workspace-specific Command+D behavior). Pinned website tabs cannot be closed or discarded until unpinned, and are restored on relaunch even when ordinary tab restoration is off. Option+Command+B/N/R opens Browser, Notes, or Reader. Option+Command+Tab and Option+Shift+Command+Tab cycle all website and workspace tabs from any app; Control+Tab and Control+Shift+Tab cycle them inside Floa. Left/Right Arrow and Home/End move through the workspace strip. Option+Command+S cycles workspaces. Option+G toggles the floating window, Option+Command+F toggles Spaces follow, Option+Command+C toggles Clean Mode, and Option+Command+P toggles click-through. Command+Y opens local browsing History; Command+F opens in-page search. Enter and the previous/next controls move through matches, while Escape closes search and returns focus to the page. Option+Command+Comma/Period adjusts opacity. Option+Command+1–5 restores saved window positions, Option+Shift+Command+1–5 saves them, Option+Command+Arrow moves the window, and Option+Command+0 resets its layout. Escape exits Clean Mode or screen-fill mode, or returns from Settings to the previous browser screen. Toolbar actions use familiar icons with accessible names, shortcut tooltips on hover/focus, and exposed pressed states. Dialog close must return focus to the invoking control.
 - Contrast/readability: Use high-contrast text/surface pairs and a persistent 2 px focus outline; do not use color alone for status. Allow zoom and system text rendering.
 - Screen-reader semantics: Use named navigation, labeled inputs and actions, heading order, and live regions for download, notice, and permission updates.
 - Reduced motion and sensory considerations: Skip Control+Tab content slides under `prefers-reduced-motion`; avoid flashing, sound, and color-only feedback.

@@ -101,7 +101,16 @@
         selectTab.append(title)
         selectTab.addEventListener('click', () => api.activateWorkspaceBrowserTab(item.id))
         browserTab.append(selectTab)
-        if ((state.tabs || []).length > 1) {
+        const pinTab = document.createElement('button')
+        pinTab.type = 'button'
+        pinTab.className = `workspace-browser-pin${item.pinned ? ' active' : ''}`
+        pinTab.textContent = '📌'
+        pinTab.title = item.pinned ? 'Unpin tab' : 'Pin tab'
+        pinTab.setAttribute('aria-label', `${item.pinned ? 'Unpin' : 'Pin'} ${label}`)
+        pinTab.setAttribute('aria-pressed', String(Boolean(item.pinned)))
+        pinTab.addEventListener('click', (event) => { event.stopPropagation(); void api.toggleTabPin(item.id) })
+        browserTab.append(pinTab)
+        if ((state.tabs || []).length > 1 && !item.pinned) {
           const closeTab = document.createElement('button')
           closeTab.type = 'button'
           closeTab.className = 'workspace-browser-close'

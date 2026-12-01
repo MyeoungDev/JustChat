@@ -16,6 +16,9 @@
 .workspace-browser-title { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .workspace-browser-close { width: 19px; height: 22px; flex: 0 0 19px; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--color-fg-tertiary); line-height: 1; }
 .workspace-browser-close:hover { background: var(--color-bg-hover); color: var(--color-fg-primary); }
+.workspace-browser-pin { width: 19px; height: 22px; flex: 0 0 19px; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; opacity: 0; font-size: 10px; line-height: 1; }
+.workspace-browser-tab:hover .workspace-browser-pin, .workspace-browser-tab:focus-within .workspace-browser-pin, .workspace-browser-pin.active { opacity: 1; }
+.workspace-browser-pin.active { background: var(--color-bg-selected); }
 .workspace-new-tab { width: 28px; height: 28px; flex: 0 0 28px; margin: 0 4px; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--color-fg-secondary); font-size: 18px; line-height: 1; }
 .workspace-new-tab:hover { border-color: var(--color-border-subtle); background: var(--color-bg-hover); color: var(--color-fg-primary); }
 .floa-app-tab-strip { grid-column: 1 / -1; grid-row: 1; width: 100%; min-width: 0; height: 38px; min-height: 38px; display: flex; align-items: center; overflow: hidden; padding: 0 7px; border-left: 0; border-bottom: 1px solid var(--color-border-subtle); background: var(--color-bg-tab-strip); }

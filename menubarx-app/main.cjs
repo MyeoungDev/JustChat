@@ -74,6 +74,7 @@ const SHORTCUT_DEFINITIONS = [
   { id: 'readerZoomReset', label: 'Reset reading size', default: 'CommandOrControl+0', readerOnly: true },
   { id: 'readerBookmark', label: 'Bookmark reading position', default: 'CommandOrControl+D', readerOnly: true },
   { id: 'findInPage', label: 'Find in page', default: 'CommandOrControl+F' },
+  { id: 'toggleBookmark', label: 'Save or remove current bookmark', default: 'CommandOrControl+D' },
   { id: 'newTab', label: 'New tab', default: 'CommandOrControl+T' },
   { id: 'closeTab', label: 'Close tab', default: 'CommandOrControl+W' },
   { id: 'hideWindow', label: 'Hide browser window', default: 'CommandOrControl+Shift+W', workspaceShared: true },
@@ -116,6 +117,8 @@ let activeViewTransition
 let prefersReducedMotion = true
 let mainPage = 'browser'
 let settingsWindow
+let bookmarkPopupWindow
+let bookmarkPopupItem
 let presentationRebuildPending = false
 let suppressPanelBlurUntil = 0
 const views = new Map()
@@ -213,7 +216,7 @@ function loadStore() {
   }
   searchEngine = settings.searchEngine
   panelShortcut = settings.shortcuts.togglePanel
-  tabs = Array.isArray(saved.tabs) && savedSettings.restoreTabs !== false ? saved.tabs : []
+  tabs = Array.isArray(saved.tabs) ? saved.tabs.filter((tab) => savedSettings.restoreTabs !== false || tab?.pinned) : []
   bookmarkItems = Array.isArray(saved.bookmarks) ? saved.bookmarks : []
   historyEntries = Array.isArray(saved.history) ? saved.history.filter((entry) => entry && typeof entry.id === 'string' && normalizeStoredUrl(entry.url)).slice(0, 1000).map((entry) => {
     const timestamp = Number(entry.visitedAt)
@@ -247,11 +250,14 @@ function loadStore() {
     refreshSeconds: REFRESH_INTERVALS.includes(tab.refreshSeconds) ? tab.refreshSeconds : settings.defaultRefreshSeconds,
     zoomLevel: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].includes(tab.zoomLevel) ? tab.zoomLevel : settings.defaultZoomLevel,
     discarded: false,
-    muted: Boolean(tab.muted)
+    muted: Boolean(tab.muted),
+    pinned: Boolean(tab.pinned)
   }))
   restoredTabIds.clear()
   if (savedSettings.restoreTabs !== false && Array.isArray(saved.tabs)) {
     for (const tab of tabs) if (tab.url) restoredTabIds.add(tab.id)
+  } else {
+    for (const tab of tabs) if (tab.url && tab.pinned) restoredTabIds.add(tab.id)
   }
   if (!tabs.length) tabs = [newTabRecord()]
   bookmarkItems = bookmarkItems.filter((item) => item && typeof item.url === 'string' && normalizeStoredUrl(item.url)).map((item) => ({ title: String(item.title || safeHost(item.url)).slice(0, 80), url: normalizeStoredUrl(item.url), icon: String(item.icon || item.title || safeHost(item.url)).replace(/[\r\n\0]/g, '').slice(0, 8), folder: String(item.folder || '').replace(/[\r\n\0]/g, '').trim().slice(0, 40) }))
@@ -292,7 +298,20 @@ function migrateLegacyUserData() {
 }
 
 function newTabRecord(url = settings.homepage) {
-  return { id: crypto.randomUUID(), url, title: url ? safeHost(url) : 'New Tab', refreshSeconds: settings.defaultRefreshSeconds, zoomLevel: settings.defaultZoomLevel, discarded: false, muted: false }
+  return { id: crypto.randomUUID(), url, title: url ? safeHost(url) : 'New Tab', refreshSeconds: settings.defaultRefreshSeconds, zoomLevel: settings.defaultZoomLevel, discarded: false, muted: false, pinned: false }
+}
+
+function suggestedBookmarkIcon(url) {
+  let host = ''
+  try { host = new URL(url).hostname.toLowerCase().replace(/^www\./, '') } catch { return '🌐' }
+  const choices = [
+    [/google|bing|duckduckgo/, '🔍'], [/youtube|vimeo|netflix/, '▶️'], [/gmail|outlook|mail\./, '✉️'],
+    [/slack|discord|teams/, '💬'], [/github|gitlab|bitbucket/, '💻'], [/amazon|shop|store/, '🛒'],
+    [/spotify|music|soundcloud/, '🎵'], [/notion|docs|drive|office/, '📄'], [/news|nytimes|bbc\./, '📰'],
+    [/calendar/, '📅'], [/maps|map\./, '🗺️'], [/reddit|forum/, '🗨️'], [/figma|design/, '🎨'],
+    [/photo|instagram|flickr/, '📷']
+  ]
+  return choices.find(([pattern]) => pattern.test(host))?.[1] || '🌐'
 }
 
 function normalizeStoredUrl(url) {
@@ -439,6 +458,7 @@ function runShortcut(id, tabId = activeTabId) {
     case 'readerBookmark': workspaceViews.get('reader')?.webContents.send('reader:command', 'bookmark'); break
     case 'newTab': createNewTab(); break
     case 'closeTab': if (tabs.length > 1) closeTab(tabId); else window?.hide(); break
+    case 'toggleBookmark': toggleCurrentBookmark(tabId); break
     case 'hideWindow': window?.hide(); break
     case 'toggleSize': toggleWindowSize(); break
     case 'toggleFullscreen': toggleScreenFill(); break
@@ -893,7 +913,7 @@ function sendState() {
   if (!window || window.isDestroyed()) return
   const state = {
     revision: ++stateRevision,
-    tabs: tabs.map(({ id, url, title, refreshSeconds, discarded }) => ({ id, url, title, refreshSeconds, discarded })),
+    tabs: tabs.map(({ id, url, title, refreshSeconds, discarded, pinned }) => ({ id, url, title, refreshSeconds, discarded, pinned })),
     bookmarks: bookmarkItems,
     searchEngine,
     settings: publicSettings(),
@@ -945,6 +965,7 @@ function updateBounds() {
 function scheduleTabDiscard(id) {
   clearTimeout(idleDiscardTimers.get(id))
   idleDiscardTimers.delete(id)
+  if (tabs.find((tab) => tab.id === id)?.pinned) return
   if (!settings.discardIdleMinutes) return
   const timer = setTimeout(() => {
     idleDiscardTimers.delete(id)
@@ -1590,7 +1611,7 @@ function resetSettings() {
 function closeTab(id) {
   if (!window || tabs.length < 2) return
   const index = tabs.findIndex((tab) => tab.id === id)
-  if (index < 0) return
+  if (index < 0 || tabs[index].pinned) return
   const closingActive = id === activeTabId
   const closingView = views.get(id)
   if (closingActive && activeView) { window.contentView.removeChildView(activeView); activeView = undefined }
@@ -1600,6 +1621,19 @@ function closeTab(id) {
   if (closingActive && workspaceMode === 'browser') activateTab(tabs[Math.max(0, index - 1)].id)
   else if (closingActive) { activeTabId = tabs[Math.max(0, index - 1)].id; saveSoon(); sendState() }
   else { saveSoon(); sendState() }
+}
+
+function toggleTabPin(id) {
+  const tab = tabs.find((item) => item.id === id)
+  if (!tab) return false
+  tab.pinned = !tab.pinned
+  if (tab.pinned) {
+    clearTimeout(idleDiscardTimers.get(id))
+    idleDiscardTimers.delete(id)
+  } else if (id !== activeTabId) scheduleTabDiscard(id)
+  saveSoon()
+  sendState()
+  return tab.pinned
 }
 
 function makeTrayIcon() {
@@ -1733,6 +1767,122 @@ function toggleScreenFill() {
   sendState()
 }
 
+function bookmarkPopupBounds() {
+  const content = window.getContentBounds()
+  const workArea = screen.getDisplayMatching(window.getBounds()).workArea
+  const width = 320
+  const height = 340
+  const x = Math.min(Math.max(content.x + content.width - width - 44, workArea.x + 8), workArea.x + workArea.width - width - 8)
+  const y = Math.min(Math.max(content.y + 42, workArea.y + 8), workArea.y + workArea.height - height - 8)
+  return { x, y, width, height }
+}
+
+function updateBookmarkPopupBounds() {
+  if (!bookmarkPopupWindow || bookmarkPopupWindow.isDestroyed() || !window || window.isDestroyed()) return
+  bookmarkPopupWindow.setBounds(bookmarkPopupBounds())
+}
+
+function bookmarkPopupState(bookmark, added) {
+  return {
+    bookmark: { title: bookmark.title, url: bookmark.url, icon: bookmark.icon || '🌐', folder: bookmark.folder || '' },
+    added,
+    site: safeHost(bookmark.url),
+    folders: [...new Set(bookmarkItems.map((item) => item.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  }
+}
+
+function openBookmarkPopup(bookmark, added) {
+  if (!window || window.isDestroyed()) return false
+  bookmarkPopupItem = bookmark
+  const state = bookmarkPopupState(bookmark, added)
+  if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) {
+    updateBookmarkPopupBounds()
+    bookmarkPopupWindow.webContents.send('bookmark-popup:state', state)
+    bookmarkPopupWindow.show()
+    bookmarkPopupWindow.focus()
+    return true
+  }
+
+  const popup = new BrowserWindow({
+    parent: window,
+    width: 320,
+    height: 340,
+    show: false,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    hasShadow: true,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      partition: SESSION_PARTITION,
+      preload: path.join(__dirname, 'bookmark-popup-preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  })
+  bookmarkPopupWindow = popup
+  popup.setAlwaysOnTop(true, 'pop-up-menu')
+  popup.setMenuBarVisibility(false)
+  popup.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  popup.once('ready-to-show', () => {
+    if (bookmarkPopupWindow !== popup || popup.isDestroyed() || !window || window.isDestroyed()) return
+    updateBookmarkPopupBounds()
+    suppressPanelBlurUntil = Date.now() + 500
+    popup.show()
+    popup.focus()
+    popup.webContents.send('bookmark-popup:state', state)
+  })
+  popup.on('blur', () => {
+    setTimeout(() => {
+      if (bookmarkPopupWindow === popup && !popup.isDestroyed() && !popup.isFocused()) popup.close()
+    }, 0)
+  })
+  popup.on('closed', () => {
+    if (bookmarkPopupWindow === popup) {
+      bookmarkPopupWindow = undefined
+      bookmarkPopupItem = undefined
+    }
+  })
+  void popup.loadFile(path.join(__dirname, 'bookmark-popup.html'))
+  return true
+}
+
+function saveBookmarkRecord(input = {}) {
+  const url = normalizeStoredUrl(input.url)
+  if (!url) return { error: 'Use a valid HTTPS website address.' }
+  const originalUrl = normalizeStoredUrl(input.originalUrl)
+  const currentIndex = originalUrl ? bookmarkItems.findIndex((item) => item.url === originalUrl) : -1
+  if (currentIndex < 0 && bookmarkItems.some((item) => item.url === url)) return { error: 'That website is already a favorite.' }
+  if (currentIndex >= 0 && bookmarkItems.some((item, index) => index !== currentIndex && item.url === url)) return { error: 'That website is already a favorite.' }
+  const title = String(input.title || '').trim().slice(0, 80) || safeHost(url)
+  const icon = String(input.icon || '').replace(/[\r\n\0]/g, '').trim().slice(0, 8) || suggestedBookmarkIcon(url)
+  const folder = String(input.folder || '').replace(/[\r\n\0]/g, '').trim().slice(0, 40)
+  const item = { title, url, icon, folder }
+  if (currentIndex >= 0) bookmarkItems[currentIndex] = item
+  else bookmarkItems.push(item)
+  saveSoon()
+  sendState()
+  return { ok: true, item }
+}
+
+function toggleCurrentBookmark(tabId = activeTabId) {
+  const tab = tabs.find((item) => item.id === tabId)
+  if (!tab?.url) return false
+  const index = bookmarkItems.findIndex((item) => item.url === tab.url)
+  if (index >= 0) {
+    bookmarkItems.splice(index, 1)
+    saveSoon()
+    sendState()
+    return false
+  }
+  const result = saveBookmarkRecord({ url: tab.url, title: tab.title })
+  return result.error ? result : true
+}
+
 function createPanel() {
   const normalWindow = true
   pinned = true
@@ -1751,13 +1901,15 @@ function createPanel() {
   window.setIgnoreMouseEvents(clickThrough, { forward: true })
   applySpaceVisibility()
   void window.loadFile(path.join(__dirname, 'index.html'))
-  window.on('resize', updateBounds)
+  window.on('resize', () => { updateBounds(); updateBookmarkPopupBounds() })
+  window.on('move', updateBookmarkPopupBounds)
   window.on('maximize', sendState)
   window.on('unmaximize', sendState)
   window.on('enter-full-screen', sendState)
   window.on('leave-full-screen', sendState)
   window.on('blur', () => {
     if (Date.now() < suppressPanelBlurUntil) return
+    if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed() && bookmarkPopupWindow.isFocused()) return
     if (mainPage === 'browser' && settings.presentation === 'panel' && settings.closeOnBlur && !pinned) window?.hide()
   })
   window.on('closed', () => {
@@ -1871,7 +2023,7 @@ app.whenReady().then(() => {
   if (settings.presentation === 'window' && !headlessUiTest) { window.show(); window.focus() }
 })
 
-ipcMain.handle('workspace:state', (event) => requireWorkspacePage(event) ? ({ revision: stateRevision, tabs: tabs.map(({ id, url, title }) => ({ id, url, title })), activeTabId, workspace: workspaceMode }) : null)
+ipcMain.handle('workspace:state', (event) => requireWorkspacePage(event) ? ({ revision: stateRevision, tabs: tabs.map(({ id, url, title, pinned }) => ({ id, url, title, pinned })), activeTabId, workspace: workspaceMode }) : null)
 if (headlessUiTest) {
   ipcMain.handle('test:rebuild-main-window', (event) => {
     if (!requireWorkspacePage(event)) return false
@@ -1915,6 +2067,7 @@ ipcMain.handle('tab:new', (event, value = '') => {
 })
 ipcMain.handle('tab:activate', (event, id) => { if (requirePanel(event)) activateTab(id) })
 ipcMain.handle('tab:close', (event, id) => { if (requireWorkspacePage(event)) closeTab(id) })
+ipcMain.handle('tab:toggle-pin', (event, id) => requireWorkspacePage(event) ? toggleTabPin(id) : false)
 ipcMain.handle('tab:home', (event) => { if (requirePanel(event)) goHome() })
 ipcMain.handle('tab:toggle-mute', (event) => { if (requirePanel(event)) toggleMute() })
 ipcMain.handle('tab:find', (event, query, direction = 'new') => {
@@ -1978,22 +2131,50 @@ ipcMain.handle('bookmark:remove', (event, url) => {
   bookmarkItems = bookmarkItems.filter((item) => item.url !== url)
   saveSoon(); sendState()
 })
+ipcMain.handle('bookmark:edit-current', (event) => {
+  if (!requirePanel(event)) return null
+  const tab = activeTab()
+  if (!tab?.url) return null
+  let bookmark = bookmarkItems.find((item) => item.url === tab.url)
+  const added = !bookmark
+  if (added) {
+    const result = saveBookmarkRecord({ url: tab.url, title: tab.title || safeHost(tab.url) })
+    if (result.error) return result
+    bookmark = result.item
+  }
+  return openBookmarkPopup(bookmark, added)
+})
+ipcMain.handle('bookmark-popup:save', (event, input = {}) => {
+  if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id || !bookmarkPopupItem) return null
+  const result = saveBookmarkRecord({
+    originalUrl: bookmarkPopupItem.url,
+    url: bookmarkPopupItem.url,
+    title: input.title,
+    icon: input.icon,
+    folder: input.folder
+  })
+  if (!result.error) {
+    bookmarkPopupItem = result.item
+    bookmarkPopupWindow.close()
+  }
+  return result.error ? result : { ok: true }
+})
+ipcMain.handle('bookmark-popup:remove', (event) => {
+  if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id || !bookmarkPopupItem) return false
+  bookmarkItems = bookmarkItems.filter((item) => item.url !== bookmarkPopupItem.url)
+  saveSoon(); sendState()
+  bookmarkPopupWindow.close()
+  return true
+})
+ipcMain.handle('bookmark-popup:close', (event) => {
+  if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id) return false
+  bookmarkPopupWindow.close()
+  return true
+})
 ipcMain.handle('bookmark:save', (event, input = {}) => {
   if (!requirePanel(event)) return null
-  const url = normalizeStoredUrl(input.url)
-  if (!url) return { error: 'Use a valid HTTPS website address.' }
-  const originalUrl = normalizeStoredUrl(input.originalUrl)
-  const currentIndex = originalUrl ? bookmarkItems.findIndex((item) => item.url === originalUrl) : -1
-  if (currentIndex < 0 && bookmarkItems.some((item) => item.url === url)) return { error: 'That website is already a favorite.' }
-  if (currentIndex >= 0 && bookmarkItems.some((item, index) => index !== currentIndex && item.url === url)) return { error: 'That website is already a favorite.' }
-  const title = String(input.title || '').trim().slice(0, 80) || safeHost(url)
-  const icon = String(input.icon || '').replace(/[\r\n\0]/g, '').trim().slice(0, 8) || title.slice(0, 1).toUpperCase()
-  const folder = String(input.folder || '').replace(/[\r\n\0]/g, '').trim().slice(0, 40)
-  const item = { title, url, icon, folder }
-  if (currentIndex >= 0) bookmarkItems[currentIndex] = item
-  else bookmarkItems.push(item)
-  saveSoon(); sendState()
-  return { ok: true }
+  const result = saveBookmarkRecord(input)
+  return result.error ? result : { ok: true }
 })
 ipcMain.handle('bookmark:move', (event, url, offset) => {
   if (!requirePanel(event) || ![-1, 1].includes(offset)) return false

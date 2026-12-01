@@ -1,0 +1,4 @@
+.bookmark-icon-choices { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-top: -7px; }
+.bookmark-icon-choice { min-width: 0; height: 25px; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.bookmark-icon-choice:hover { background: var(--color-bg-hover); }
+.bookmark-icon-choice[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-bg-selected); }

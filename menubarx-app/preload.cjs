@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('browserApp', {
   newTab: (value) => ipcRenderer.invoke('tab:new', value),
   activateTab: (id) => ipcRenderer.invoke('tab:activate', id),
   closeTab: (id) => ipcRenderer.invoke('tab:close', id),
+  toggleTabPin: (id) => ipcRenderer.invoke('tab:toggle-pin', id),
   back: () => ipcRenderer.invoke('tab:back'),
   forward: () => ipcRenderer.invoke('tab:forward'),
   reload: () => ipcRenderer.invoke('tab:reload'),
@@ -37,6 +38,7 @@ contextBridge.exposeInMainWorld('browserApp', {
   openBookmark: (url) => ipcRenderer.invoke('bookmark:open', url),
   removeBookmark: (url) => ipcRenderer.invoke('bookmark:remove', url),
   saveBookmark: (item) => ipcRenderer.invoke('bookmark:save', item),
+  editCurrentBookmark: () => ipcRenderer.invoke('bookmark:edit-current'),
   moveBookmark: (url, offset) => ipcRenderer.invoke('bookmark:move', url, offset),
   onState: (callback) => {
     const listener = (_event, state) => callback(state)

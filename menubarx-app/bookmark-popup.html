@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bookmark</title>
+    <link rel="stylesheet" href="design-tokens.css" />
+    <link rel="stylesheet" href="bookmark-popup.css" />
+    <link rel="stylesheet" href="bookmark-icon-picker.css" />
+  </head>
+  <body>
+    <main class="bookmark-popover">
+      <header>
+        <h1 id="title">Bookmark added</h1>
+        <p id="site"></p>
+      </header>
+      <form id="form">
+        <label>Name<input id="name" maxlength="80" required /></label>
+        <label>Icon or emoji<input id="icon" maxlength="8" placeholder="🌐" /></label>
+        <div id="icon-choices" class="bookmark-icon-choices" aria-label="Choose an icon"></div>
+        <label>Folder<input id="folder" maxlength="40" list="folders" placeholder="Bookmarks bar" /></label>
+        <datalist id="folders"></datalist>
+        <p id="error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="remove" type="button">Remove</button>
+          <button class="primary" type="submit">Done</button>
+        </div>
+      </form>
+    </main>
+    <script src="bookmark-icon-picker.js"></script>
+    <script src="bookmark-popup.js"></script>
+  </body>
+</html>
