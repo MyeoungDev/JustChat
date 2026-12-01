@@ -124,13 +124,13 @@ function render() {
   const bookmarkButton = document.querySelector('#bookmark')
   bookmarkButton.classList.toggle('active', favorite)
   bookmarkButton.setAttribute('aria-pressed', String(favorite))
-  bookmarkButton.querySelector('.action-label').textContent = favorite ? 'Remove bookmark' : 'Save bookmark'
+  bookmarkButton.querySelector('.action-label').textContent = favorite ? 'Edit bookmark' : 'Bookmark this page'
   const help = [
     ['back', 'Go back', 'back'],
     ['forward', 'Go forward', 'forward'],
     ['home-button', 'Open start page', 'startPage'],
     ['reload', 'Reload page', 'reload'],
-    ['bookmark', favorite ? 'Remove bookmark' : 'Save bookmark', 'toggleBookmark'],
+    ['bookmark', favorite ? 'Edit bookmark' : 'Bookmark this page', favorite ? null : 'toggleBookmark'],
     ['menu-button', 'Open browser menu', null]
   ]
   for (const [id, label, shortcut] of help) setToolbarHelp(id, label, shortcut)
@@ -292,4 +292,5 @@ document.querySelector('#bookmark-form').addEventListener('submit', async (event
 api.onState(receiveState)
 api.onNavigateError(showNotice)
 api.onDownloadStatus(showNotice)
+api.onNotice(showNotice)
 api.state().then(receiveState)

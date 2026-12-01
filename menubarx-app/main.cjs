@@ -74,7 +74,7 @@ const SHORTCUT_DEFINITIONS = [
   { id: 'readerZoomReset', label: 'Reset reading size', default: 'CommandOrControl+0', readerOnly: true },
   { id: 'readerBookmark', label: 'Bookmark reading position', default: 'CommandOrControl+D', readerOnly: true },
   { id: 'findInPage', label: 'Find in page', default: 'CommandOrControl+F' },
-  { id: 'toggleBookmark', label: 'Save or remove current bookmark', default: 'CommandOrControl+D' },
+  { id: 'toggleBookmark', label: 'Add or edit bookmark', default: 'CommandOrControl+D' },
   { id: 'newTab', label: 'New tab', default: 'CommandOrControl+T' },
   { id: 'closeTab', label: 'Close tab', default: 'CommandOrControl+W' },
   { id: 'hideWindow', label: 'Hide browser window', default: 'CommandOrControl+Shift+W', workspaceShared: true },
@@ -458,7 +458,7 @@ function runShortcut(id, tabId = activeTabId) {
     case 'readerBookmark': workspaceViews.get('reader')?.webContents.send('reader:command', 'bookmark'); break
     case 'newTab': createNewTab(); break
     case 'closeTab': if (tabs.length > 1) closeTab(tabId); else window?.hide(); break
-    case 'toggleBookmark': toggleCurrentBookmark(tabId); break
+    case 'toggleBookmark': editCurrentBookmark(tabId); break
     case 'hideWindow': window?.hide(); break
     case 'toggleSize': toggleWindowSize(); break
     case 'toggleFullscreen': toggleScreenFill(); break
@@ -1869,18 +1869,20 @@ function saveBookmarkRecord(input = {}) {
   return { ok: true, item }
 }
 
-function toggleCurrentBookmark(tabId = activeTabId) {
+function editCurrentBookmark(tabId = activeTabId) {
   const tab = tabs.find((item) => item.id === tabId)
   if (!tab?.url) return false
-  const index = bookmarkItems.findIndex((item) => item.url === tab.url)
-  if (index >= 0) {
-    bookmarkItems.splice(index, 1)
-    saveSoon()
-    sendState()
-    return false
+  let bookmark = bookmarkItems.find((item) => item.url === tab.url)
+  const added = !bookmark
+  if (added) {
+    const result = saveBookmarkRecord({ url: tab.url, title: tab.title })
+    if (result.error) {
+      window?.webContents.send('app:notice', result.error)
+      return false
+    }
+    bookmark = result.item
   }
-  const result = saveBookmarkRecord({ url: tab.url, title: tab.title })
-  return result.error ? result : true
+  return openBookmarkPopup(bookmark, added)
 }
 
 function createPanel() {
@@ -2133,16 +2135,7 @@ ipcMain.handle('bookmark:remove', (event, url) => {
 })
 ipcMain.handle('bookmark:edit-current', (event) => {
   if (!requirePanel(event)) return null
-  const tab = activeTab()
-  if (!tab?.url) return null
-  let bookmark = bookmarkItems.find((item) => item.url === tab.url)
-  const added = !bookmark
-  if (added) {
-    const result = saveBookmarkRecord({ url: tab.url, title: tab.title || safeHost(tab.url) })
-    if (result.error) return result
-    bookmark = result.item
-  }
-  return openBookmarkPopup(bookmark, added)
+  return editCurrentBookmark(activeTabId)
 })
 ipcMain.handle('bookmark-popup:save', (event, input = {}) => {
   if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id || !bookmarkPopupItem) return null
@@ -2155,7 +2148,10 @@ ipcMain.handle('bookmark-popup:save', (event, input = {}) => {
   })
   if (!result.error) {
     bookmarkPopupItem = result.item
-    bookmarkPopupWindow.close()
+    if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) {
+      bookmarkPopupWindow.webContents.send('bookmark-popup:saved')
+      setTimeout(() => { if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) bookmarkPopupWindow.close() }, 1400)
+    }
   }
   return result.error ? result : { ok: true }
 })
@@ -2163,7 +2159,8 @@ ipcMain.handle('bookmark-popup:remove', (event) => {
   if (!bookmarkPopupWindow || event.sender.id !== bookmarkPopupWindow.webContents.id || !bookmarkPopupItem) return false
   bookmarkItems = bookmarkItems.filter((item) => item.url !== bookmarkPopupItem.url)
   saveSoon(); sendState()
-  bookmarkPopupWindow.close()
+  bookmarkPopupWindow.webContents.send('bookmark-popup:removed')
+  setTimeout(() => { if (bookmarkPopupWindow && !bookmarkPopupWindow.isDestroyed()) bookmarkPopupWindow.close() }, 1800)
   return true
 })
 ipcMain.handle('bookmark-popup:close', (event) => {

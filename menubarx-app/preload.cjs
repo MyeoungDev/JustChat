@@ -55,6 +55,11 @@ contextBridge.exposeInMainWorld('browserApp', {
     ipcRenderer.on('app:download-status', listener)
     return () => ipcRenderer.removeListener('app:download-status', listener)
   },
+  onNotice: (callback) => {
+    const listener = (_event, message) => callback(message)
+    ipcRenderer.on('app:notice', listener)
+    return () => ipcRenderer.removeListener('app:notice', listener)
+  },
   onFindResult: (callback) => {
     const listener = (_event, result) => callback(result)
     ipcRenderer.on('app:find-result', listener)
